@@ -3,125 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>고체에서 열의 이동</title>
+<title>액체와 기체에서 열의 이동</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@500;700;800&display=swap">
 <style>
 /* VOICE: 친절한 실험실 안내 — 짧은 "~해요" 문장
-   IDEA: 실험대 위 구리판·스탠드·초, 학생이 직접 끌어 조작
-   PICTURE: 왼쪽 실험 장면(SVG), 오른쪽 조작판과 기록표
-   COLOUR and TYPE: 흰 바탕, 구리색 강조, 뜨거움 빨강·차가움 파랑 / Jua + Gowun Dodum
+   IDEA: 실험대 위 사각 통·아크릴 통, 학생이 도구를 직접 끌어 조작
+   PICTURE: 왼쪽 실험 장면(SVG), 오른쪽 실험 순서와 기록표
+   COLOUR and TYPE: 흰 바탕, 물빛 파랑과 구리색 강조, 뜨거움 빨강·차가움 파랑 / Jua + Gowun Dodum
    LAYOUT: 한 화면 고정(가로 패드), 좁으면 위아래로 쌓기 */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#15171c);--ink:light-dark(#1d2433,#eceef3);--sub:light-dark(#5b6476,#a8b0c0);
+--bg:light-dark(#ffffff,#15171c);--ink:light-dark(#1d2433,#eceef3);--sub:light-dark(#465063,#b8c0cf);--hl:light-dark(#ffd9b3,#6a3a14);
 --line:light-dark(#e3e6ec,#2c313b);--card:light-dark(#f6f7f9,#1d2028);--scene:light-dark(#fbfaf7,#1a1c22);
 --cu:#c87533;--cuD:light-dark(#9a5524,#e09a62);--hot:#e8452c;--cold:#2a7de1;--ok:light-dark(#1f6fd1,#7fb3ff);
---btn:light-dark(#ffffff,#232733);--btnOn:light-dark(#fff3e8,#3a2a1e)}
+--btn:light-dark(#ffffff,#232733);--btnOn:light-dark(#fff3e8,#3a2a1e);--tbl:light-dark(#efe9df,#262931)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Gowun Dodum",system-ui,sans-serif;overflow:hidden;
+body{margin:0;background:var(--bg);color:var(--ink);font:500 18px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;
  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-textarea{font:16px/1.5 "Gowun Dodum",sans-serif;-webkit-user-select:text;user-select:text}
-h1,h2,h3,.jua{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+textarea{font:500 18px/1.55 "Noto Sans KR",sans-serif;-webkit-user-select:text;user-select:text}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400}
+b,strong{font-weight:800}
+.kw{font-weight:800;background:linear-gradient(transparent 58%,var(--hl) 0);padding:0 1px;border-radius:2px}
+.prob .kw{background:none;text-decoration:underline 3px;text-underline-offset:4px}
 #app{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
-header{display:flex;align-items:center;gap:12px;padding:6px 12px;border-bottom:1px solid var(--line)}
-header h1{margin:0;font-size:22px;white-space:nowrap}
-header .pg{font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0}
-#tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:nowrap;flex:none}
-#tabs button{min-height:40px;padding:0 11px;border:1px solid var(--line);background:var(--btn);border-radius:20px;font-size:14px;white-space:nowrap;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:25px;white-space:nowrap}
+header .pg{font-size:14px;font-weight:700;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0}
+#tabs{display:flex;gap:5px;margin-left:auto;flex-wrap:nowrap;flex:none}
+#tabs button{min-height:44px;padding:0 13px;border:1.5px solid var(--line);background:var(--btn);border-radius:22px;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
 #tabs button.on{background:var(--cu);border-color:var(--cu);color:#fff}
 #tabs button[disabled]{opacity:.4}
-#tabs button .ck{color:var(--cu);margin-left:2px}
-#tabs button.on .ck{color:#fff}
-#mute{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--btn);border-radius:20px;cursor:pointer;display:grid;place-items:center}
+#tabs button .ck{color:var(--cu);margin-left:2px}#tabs button.on .ck{color:#fff}
+#mute{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--btn);border-radius:20px;cursor:pointer;display:grid;place-items:center}
 main{position:relative;overflow:hidden}
 section.step{position:absolute;inset:0;padding:12px 14px;overflow:auto;display:none}
 section.step.on{display:block}
-footer{display:flex;align-items:center;gap:10px;padding:6px 14px;border-top:1px solid var(--line);background:var(--card);min-height:44px}
-footer .lb{font-family:Jua;color:var(--cu);white-space:nowrap}
-#guide{font-size:16px}
+footer{display:flex;align-items:center;gap:12px;padding:7px 16px;border-top:1px solid var(--line);background:var(--card);min-height:50px}
+footer .lb{font-family:Jua;color:var(--cu);white-space:nowrap;font-size:20px}
+#guide{font-size:18px;font-weight:700}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
-h2{margin:0 0 6px;font-size:21px}h3{margin:0 0 6px;font-size:18px}
-.muted{color:var(--sub);font-size:14px}
+h2{margin:0 0 6px;font-size:25px}h3{margin:0 0 6px;font-size:20px}
+.muted{color:var(--sub);font-size:16px}
 .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.opt{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);background:var(--btn);border-radius:12px;cursor:pointer;text-align:left}
+.opt{min-height:46px;padding:7px 14px;font-size:17px;border:1.5px solid var(--line);background:var(--btn);border-radius:12px;cursor:pointer;text-align:left}
 .opt.right{border-color:var(--ok);background:light-dark(#eaf2ff,#1b2a44)}
 .opt.wrong{border-color:var(--hot);background:light-dark(#fdecea,#3a1f1c)}
-.why{margin-top:6px;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);display:none}
+.why{margin-top:8px;font-size:16.5px;line-height:1.6;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px dashed var(--line);display:none}
 .why.show{display:block}
-.score{font-family:Jua;font-size:18px;color:var(--cu)}
-.big{min-height:48px;padding:0 18px;border:0;border-radius:14px;background:var(--cu);color:#fff;font-family:Jua;font-size:18px;cursor:pointer}
+.score{font-family:Jua;font-size:22px;color:var(--cu)}
+.big{min-height:50px;padding:0 20px;border:0;border-radius:14px;background:var(--cu);color:#fff;font-family:Jua;font-size:20px;cursor:pointer}
 .big[disabled]{opacity:.35}
-.ghost{min-height:44px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--btn);cursor:pointer}
-/* 퀴즈 */
+.ghost{min-height:46px;padding:0 16px;font-size:16.5px;font-weight:700;border:1.5px solid var(--line);border-radius:12px;background:var(--btn);cursor:pointer}
 .qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.q .qt{font-weight:700}
-/* 실험 */
-#lab{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(330px,1fr);gap:10px;height:100%}
+.q .qt{font-weight:800;font-size:18.5px;line-height:1.45}
+#lab{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;height:100%}
 #sceneBox{position:relative;border:1px solid var(--line);border-radius:14px;background:var(--scene);overflow:hidden}
 #scene{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-#panel{display:flex;flex-direction:column;gap:7px;overflow:hidden}
-.ptitle{display:flex;align-items:center;justify-content:space-between}
-.ptitle h3{margin:0}
+#panel{display:flex;flex-direction:column;gap:6px;overflow-y:auto;overflow-x:hidden}
+.ptitle{display:flex;align-items:center;justify-content:space-between}.ptitle h3{margin:0}
 .checks{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
-.chk{min-height:30px;display:flex;align-items:center;gap:8px;padding:2px 8px;border:1px solid var(--line);border-radius:9px;font-size:16.5px;line-height:1.3;pointer-events:none}
+.chk{min-height:32px;display:flex;align-items:center;gap:6px;padding:3px 7px;border:1px solid var(--line);border-radius:9px;font-size:17px;line-height:1.32;pointer-events:none}
 .chk .no{font-family:Jua;color:var(--cuD);flex:none;width:22px;text-align:right}
 .chk .bx{width:20px;height:20px;border-radius:6px;border:2px solid var(--sub);flex:none;display:grid;place-items:center;font-size:13px;color:#fff;margin-left:auto}
 .chk.done{opacity:.55}.chk.done .bx{background:var(--cu);border-color:var(--cu)}
+.chk.now{border-color:var(--cu);border-style:solid;background:var(--btnOn);animation:glow 1.2s infinite}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.chip{min-height:38px;padding:0 10px;border:1.5px solid var(--line);border-radius:19px;background:var(--btn);cursor:pointer;font-size:14px;white-space:nowrap}
+.chip{min-height:40px;padding:0 12px;border:1.5px solid var(--line);border-radius:20px;background:var(--btn);cursor:pointer;font-size:15.5px;font-weight:700;white-space:nowrap}
 .chip.on{border-color:var(--cu);background:var(--btnOn);color:var(--cuD)}
-table.rec{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+table.rec{width:100%;border-collapse:collapse;font-size:14.5px;table-layout:fixed}
 table.rec th,table.rec td{border:1px solid var(--line);padding:3px 2px;text-align:center;vertical-align:middle}
-table.rec th{background:var(--card);font-weight:400;color:var(--sub)}
-table.rec td.nm{font-size:12px;width:62px}
-table.rec td b{font-family:Jua;font-size:15px;color:var(--cuD);font-weight:400}
-table.rec td svg{display:block;margin:2px auto 0;width:100%;height:8px}
-.safe{font-size:12.5px;line-height:1.4;padding:6px 10px}
-.safe b{font-family:Jua;font-weight:400;color:var(--hot)}.safe b.tp{color:var(--cuD)}
+table.rec th{background:var(--card);font-weight:700;color:var(--sub)}
+table.rec td.nm{font-size:13.5px;font-weight:700;width:74px}
+table.rec td b{font-family:Jua;font-size:18px;color:var(--cuD);font-weight:400}
+table.rec td svg{display:block;margin:2px auto 0;width:100%}
+.safe{font-size:14px;line-height:1.45;padding:7px 11px}.safe b{font-family:Jua;font-weight:400;color:var(--hot)}.safe b.tp{color:var(--cuD)}
+#bigTip{position:absolute;left:50%;top:42px;transform:translateX(-50%);max-width:86%;background:var(--bg);border:2.5px solid var(--cu);border-radius:14px;padding:8px 16px;font-family:Jua;font-size:22px;line-height:1.35;text-align:center;color:var(--ink);z-index:4;display:none;pointer-events:none;box-shadow:0 6px 18px #0002}
+#bigTip.show{display:block}#bigTip small{display:block;font-size:17px;color:var(--cuD)}
 #recBtn{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;z-index:3;animation:pulseBtn .9s infinite}
 #recBtn.show{display:block}
 #toast{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);max-width:88%;background:var(--bg);border:3px solid var(--hot);border-radius:18px;padding:14px 18px;display:none;z-index:5;box-shadow:0 10px 30px #0003;text-align:center}
-#toast.show{display:block}
-#toast .tt{font-family:Jua;font-size:26px;color:var(--hot)}
-#toast p{margin:6px 0 10px}
-#scene text{font-family:"Gowun Dodum",sans-serif}
-.item{cursor:grab}
+#toast.show{display:block}#toast .tt{font-family:Jua;font-size:26px;color:var(--hot)}#toast p{margin:8px 0 12px;font-size:18.5px;font-weight:700;line-height:1.5}
+#scene text:not([font-family]){font-family:"Noto Sans KR",sans-serif;font-weight:700}
+.item,.movable{cursor:grab}
 .pulse{animation:toolPulse 1s infinite}
 .zone{fill:none;stroke:var(--cu);stroke-width:3;stroke-dasharray:7 6;opacity:0;pointer-events:none}
-.zone.show{opacity:1;animation:dash 1s linear infinite}
-.zone.near{stroke-width:5;fill:rgba(200,117,51,.15)}
+.zone.show{opacity:1;animation:dash 1s linear infinite}.zone.near{stroke-width:5;fill:rgba(200,117,51,.15)}
 @keyframes glow{50%{box-shadow:0 0 0 4px rgba(200,117,51,.25)}}
 @keyframes toolPulse{50%{filter:drop-shadow(0 0 7px #ffb347) drop-shadow(0 0 3px #ff8a1f)}}
 @keyframes pulseBtn{50%{transform:translateX(-50%) scale(1.07)}}
 @keyframes dash{to{stroke-dashoffset:-26}}
 @keyframes flick{0%,100%{transform:scale(1,1)}50%{transform:scale(.9,1.12)}}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick .25s infinite}
-/* 예상 */
 .ptiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
-.tile{border:2px solid var(--line);border-radius:12px;background:var(--btn);padding:6px;cursor:pointer;text-align:center;font-size:14px;min-height:44px}
+.tile{border:2px solid var(--line);border-radius:12px;background:var(--btn);padding:6px;cursor:pointer;text-align:center;font-size:16px;font-weight:700;min-height:44px}
 .tile.on{border-color:var(--cu);background:var(--btnOn)}
 .tile svg{width:100%;height:auto;display:block}
-.prob{font-family:Jua;font-size:20px;padding:10px 14px;border-radius:12px;background:var(--cu);color:#fff;margin:8px 0}
-/* 결과 */
-.board{touch-action:none;width:100%;height:auto;max-height:46vh;display:block;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
-.cmp{font-size:15px;margin-top:6px;min-height:44px}
-.fill{font-size:16px;line-height:2.3;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
-.fill .bl{display:inline-flex;gap:3px;vertical-align:middle;padding:2px;border-radius:12px;border:1.5px dashed var(--cu)}
-.fill .bl.ok{border:1.5px solid var(--ok)}
-.fill .bl button{min-height:38px;padding:0 9px;border:1px solid var(--line);border-radius:10px;background:var(--btn);cursor:pointer;font-size:15px}
-.fill .bl button.on{background:var(--cu);color:#fff;border-color:var(--cu)}
-.fill .bl button.bad{background:var(--hot);color:#fff;border-color:var(--hot)}
-.self{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
-.self .opts button{min-height:40px}
-/* 생활 */
+.prob{font-family:Jua;font-size:22px;padding:10px 14px;border-radius:12px;background:var(--cu);color:#fff;margin:8px 0}
+.board{touch-action:manipulation;width:100%;height:auto;max-height:44vh;display:block;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.board .az{cursor:pointer}
+.cmp{font-size:17px;margin-top:6px;min-height:44px}
+.sent{font-size:17.5px;line-height:2.2;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
+.sent .pick{display:inline-flex;gap:4px;vertical-align:middle}.sent .chip{min-height:40px;font-size:15.5px}
+.sent .chip.bad{border-color:var(--hot);background:light-dark(#fdecea,#3a1f1c)}.sent .chip.good{border-color:var(--ok);background:light-dark(#eaf2ff,#1b2a44);color:inherit}
+.selfev{display:grid;gap:6px}.selfev .r{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:17px}
 .lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.lcard svg{width:100%;height:84px;display:block}
-.next{margin-top:12px;padding:12px 16px;border-radius:14px;border:2px dashed var(--cu);font-size:17px}
-.anim-arrow{stroke-dasharray:10 8;animation:dash 0.8s linear infinite}
+.lcard svg,.q>svg{width:100%;height:84px;display:block}
+.next{margin-top:12px;padding:12px 16px;border-radius:14px;border:2px dashed var(--cu);font-size:19px}
+.anim-arrow{stroke-dasharray:10 8;animation:dash .8s linear infinite}
+@media (max-width:1240px){header .pg{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media (max-width:900px){
  body{overflow:auto}#app{height:auto;min-height:100dvh}main{overflow:visible}
@@ -135,119 +128,123 @@ table.rec td svg{display:block;margin:2px auto 0;width:100%;height:8px}
 <body>
 <div id="app">
 <header>
- <h1>고체에서 열의 이동</h1>
- <span class="pg">5-2 열과 우리 생활 4/13 · 교과서 66~67쪽 · 실험관찰 40~41쪽</span>
+ <h1>액체와 기체에서 열의 이동</h1>
+ <span class="pg">5-2 열과 우리 생활 5~6/13 · 교과서 68~69쪽 · 실험관찰 42~43쪽</span>
  <nav id="tabs"></nav>
  <button id="mute" aria-label="소리 켜기/끄기"></button>
 </header>
 <main>
- <!-- 1 지난 시간 -->
  <section class="step" id="s0">
   <div class="row" style="justify-content:space-between;margin-bottom:8px">
-   <h2>지난 시간 떠올리기 <span class="muted">온도가 다른 두 물질이 닿으면?</span></h2>
+   <h2>지난 시간 떠올리기 <span class="muted">고체에서는 열이 어떻게 이동했나요?</span></h2>
    <span class="score" id="qScore">0 / 7</span>
   </div>
   <div class="qgrid" id="quiz"></div>
   <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="big" data-go="1">오늘 실험으로 가요</button></div>
  </section>
- <!-- 2 예상하기 -->
+
  <section class="step" id="s1">
   <div class="grid2">
    <div>
     <div class="card">
-     <h3>석쇠에 닿지 않은 고기 부분도 잘 익는 까닭은 무엇일까요?</h3>
-     <svg viewBox="0 0 360 110" style="width:100%;height:96px" aria-hidden="true">
-      <rect x="40" y="88" width="280" height="10" rx="3" fill="#e8452c" opacity=".35"/>
-      <g stroke="#6b7280" stroke-width="5"><line x1="30" y1="80" x2="330" y2="80"/></g>
-      <g fill="none" stroke="#6b7280" stroke-width="3"><line x1="60" y1="74" x2="60" y2="86"/><line x1="120" y1="74" x2="120" y2="86"/><line x1="180" y1="74" x2="180" y2="86"/><line x1="240" y1="74" x2="240" y2="86"/><line x1="300" y1="74" x2="300" y2="86"/></g>
-      <path d="M90 76 Q90 30 180 28 Q270 30 270 76 Z" fill="#c9786a"/>
-      <path d="M100 76 Q102 50 180 48 Q258 50 260 76 Z" fill="#b65a4b"/>
-      <text x="180" y="20" text-anchor="middle" font-size="13" fill="currentColor">윗부분은 석쇠에 닿지 않았어요</text>
+     <h3>찜기 안의 만두가 골고루 잘 익는 까닭은 무엇일까요?</h3>
+     <svg viewBox="0 0 360 120" style="width:100%;height:100px" aria-hidden="true">
+      <rect x="110" y="96" width="140" height="12" rx="3" fill="#4b5363"/>
+      <path d="M180 120 C190 112 188 104 180 100 C172 104 170 112 180 120Z" fill="#ffb627"/>
+      <g fill="#e8d3a8" stroke="#a88a55" stroke-width="2"><rect x="120" y="64" width="120" height="28" rx="6"/><rect x="120" y="34" width="120" height="28" rx="6"/></g>
+      <g fill="#fff" stroke="#c9b48a"><ellipse cx="150" cy="80" rx="12" ry="7"/><ellipse cx="180" cy="80" rx="12" ry="7"/><ellipse cx="210" cy="80" rx="12" ry="7"/><ellipse cx="150" cy="50" rx="12" ry="7"/><ellipse cx="180" cy="50" rx="12" ry="7"/><ellipse cx="210" cy="50" rx="12" ry="7"/></g>
+      <path d="M140 28 q6 -10 0 -20 M180 28 q6 -10 0 -20 M220 28 q6 -10 0 -20" stroke="#9aa3b2" stroke-width="2" fill="none"/>
+      <text x="262" y="56" font-size="13" fill="currentColor">위층 만두도</text><text x="262" y="72" font-size="13" fill="currentColor">잘 익어요</text>
      </svg>
-     <button class="ghost" id="meatBtn">친구의 생각 보기</button>
-     <div class="why" id="meatWhy">고기를 석쇠에 올리면 석쇠에 닿은 부위가 먼저 익고, 석쇠에 닿지 않은 부위로 열이 이동하여 고기가 모두 익을 것 같아요.</div>
-     <h3 style="margin-top:10px">냄비나 프라이팬에서 열이 어떻게 이동할까요?</h3><button class="ghost" id="panBtn">친구의 생각 보기</button><div class="why" id="panWhy">냄비나 프라이팬의 한 부분을 가열하면 가열한 부분에서 냄비나 프라이팬 전체로 열이 이동할 것 같아요.</div>
+     <button class="ghost" id="dumpBtn">친구의 생각 보기</button>
+     <div class="why" id="dumpWhy">찜기 아랫부분을 가열하면 아래에서 수증기가 올라와 여러 층으로 쌓인 찜기 전체가 뜨거워져서 만두가 골고루 익을 것 같아요.</div>
     </div>
-    <div class="prob">오늘의 탐구 목표: 가열한 구리판을 관찰해 고체에서 열이 이동하는 방식을 설명할 수 있다.</div>
+    <div class="prob" style="font-size:19px">액체와 기체에서 열이 이동하는 방식을 잉크의 움직임과 열 변색 붙임딱지의 색깔 변화를 관찰해 알아봅시다.</div>
     <div class="card">
-     <h3>구리판 여러 곳의 온도 변화를 한눈에 보려면 무엇을 붙일까요?</h3>
-     <div class="opts" id="toolOpts"></div>
-     <div class="why" id="toolWhy"></div>
+     <h3>물과 공기는 투명해요. 열이 이동하는 모습을 어떻게 볼까요?</h3>
+     <div><b>물(액체)</b> — 물속에 넣을 것<div class="opts" id="tool0"></div><div class="why" id="toolWhy0"></div></div>
+     <div style="margin-top:8px"><b>공기(기체)</b> — 통 안에 붙일 것<div class="opts" id="tool1"></div><div class="why" id="toolWhy1"></div></div>
     </div>
    </div>
    <div>
-    <div class="card" id="predBox">
-     <h3>예상하기: 구리판의 한쪽 끝을 가열하면 붙임딱지 색은 어떻게 변할까요?</h3>
-     <div class="muted">불꽃 그림이 있는 곳을 가열해요. 정답은 실험으로 확인해요.</div>
-     <div style="margin-top:8px"><b>① 긴 구리판</b><div class="ptiles" id="pred0"></div></div>
-     <div style="margin-top:10px"><b>② ㄷ자 모양 구리판</b><div class="ptiles" id="pred1"></div></div>
+    <div class="card">
+     <h3>예상하기</h3>
+     <div style="margin-top:4px"><b>① 뜨거운 물이 든 컵을 사각 통 아래에 넣으면, 바닥의 잉크는?</b><div class="ptiles" id="pred0"></div></div>
+     <div style="margin-top:10px"><b>② 아크릴 통 안에 ㄷ자로 붙임딱지를 붙이고 촛불을 켜면, 어디부터 색이 변할까요?</b><div class="ptiles" id="pred1"></div></div>
+     <div class="muted" style="margin-top:6px">정답은 실험으로 확인해요.</div>
     </div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="big" id="toLab" disabled>실험하러 가요</button></div>
    </div>
   </div>
  </section>
- <!-- 3 실험 -->
+
  <section class="step" id="s2" style="padding:8px 10px">
   <div id="lab">
    <div id="sceneBox">
     <svg id="scene" viewBox="0 0 660 560" preserveAspectRatio="xMidYMid meet"></svg>
+    <div id="bigTip"></div>
     <button class="big" id="recBtn">기록하기</button>
     <div id="toast"><div class="tt" id="toastT"></div><p id="toastP"></p><button class="big" id="toastOk">다시 해요</button></div>
    </div>
    <div id="panel">
-    <div class="card safe"><b>안전</b> 반드시 실험복, 보안경, 안전 장갑을 착용합니다. · 불을 다룰 때는 화재 및 화상에 주의합니다. · 사용한 촛불은 반드시 끕니다. · 뜨거운 구리판을 맨손으로 절대 만지지 않습니다. · 초가 꺼진 후에도 구리판이 뜨거우므로 구리판이 충분히 식으면 선생님의 안내에 따라 정리합니다.<br><b class="tp">도움말</b> 고온용 열 변색 붙임딱지는 구리판의 윗면에 붙여요. · 구리판의 한쪽 끝을 가열하면서 색깔이 변하는 모습을 관찰해요.</div>
-    <div class="ptitle"><h3 id="plateName"></h3><button class="chip" id="resetBtn">↺ 이 실험 처음으로</button></div>
+    <div class="card safe" id="safe"></div>
+    <div class="ptitle"><h3 id="expName"></h3><button class="chip" id="resetBtn">↺ 이 실험 처음으로</button></div>
     <ol class="checks" id="checks"></ol>
-    <button class="big" id="nextPlate" style="display:none"></button>
-    <div class="row" id="speedRow"><span class="muted">1분을</span><span id="speeds" class="row"></span><button class="chip" id="pauseBtn">멈춤</button><button class="chip" id="arrowBtn" style="margin-left:auto">화살표 보기</button></div>
+    <button class="big" id="nextExp" style="display:none"></button>
+    <div class="row"><span class="muted">1분을</span><span id="speeds" class="row"></span><button class="chip" id="pauseBtn">멈춤</button><button class="chip" id="arrowBtn" style="margin-left:auto">화살표 보기</button></div>
     <table class="rec" id="recTable"></table>
    </div>
   </div>
  </section>
- <!-- 4 결과 정리 -->
+
  <section class="step" id="s3">
-  <h2>결과 정리: 붙임딱지 색이 변한 방향을 화살표로 나타내요</h2>
-  <div class="muted" style="margin-bottom:8px">불꽃이 있는 칸부터 색이 변한 순서대로 손가락으로 쭉 그어요. (칸을 차례로 눌러도 돼요.)</div>
+  <h2>결과 정리: 열이 이동한 방향을 화살표로 나타내요</h2>
+  <div class="muted" style="margin-bottom:8px">물음표 칸을 누를 때마다 화살표 방향이 바뀌어요. 관찰한 방향으로 맞추고, 아래 문장에서 알맞은 말을 고른 뒤 "확인"을 눌러요. (실험관찰 42~43쪽)</div>
   <div class="grid2">
-   <div class="card"><h3>① 긴 구리판</h3><svg class="board" id="board0"></svg><div class="cmp" id="cmp0"></div><div class="fill" id="fill0"></div></div>
-   <div class="card"><h3>② ㄷ자 모양 구리판</h3><svg class="board" id="board1"></svg><div class="cmp" id="cmp1"></div><div class="fill" id="fill1"></div></div>
+   <div class="card"><h3>① 잉크가 움직인 방향 (액체)</h3><svg class="board" id="board0"></svg><div class="cmp" id="cmp0"></div><div class="sent" id="sent0"></div></div>
+   <div class="card"><h3>② 붙임딱지 색이 변한 방향 (기체)</h3><svg class="board" id="board1"></svg><div class="cmp" id="cmp1"></div><div class="sent" id="sent1"></div></div>
   </div>
   <div class="row" style="margin-top:10px;justify-content:space-between">
-   <div class="row"><button class="ghost" id="autoDraw">자동으로 그리기</button><button class="ghost" id="clearDraw">다시 그리기</button></div>
+   <div class="row"><button class="big" id="checkDraw">확인</button><button class="ghost" id="autoDraw">자동으로 그리기</button><button class="ghost" id="clearDraw">다시 하기</button></div>
    <button class="big" data-go="4">까닭 추리하러 가요</button>
   </div>
-  <div class="card" style="margin-top:10px"><h3>내 기록 (시간에 따라 색이 변한 붙임딱지 수)</h3><table class="rec" id="recTable2"></table></div>
+  <div class="grid2" style="margin-top:10px">
+   <div class="card"><h3>내 기록 ① 잉크</h3><table class="rec" id="recA"></table></div>
+   <div class="card"><h3>내 기록 ② 색이 변한 붙임딱지 수</h3><table class="rec" id="recB"></table></div>
+  </div>
  </section>
- <!-- 5 까닭 추리 -->
+
  <section class="step" id="s4">
   <div class="grid2">
    <div>
-    <div class="card"><h3>내 실험 결과</h3><div id="summary"></div></div>
-    <div class="card" style="margin-top:10px">
+    <div class="card">
      <h3>보이지 않는 열의 이동</h3>
-     <svg viewBox="0 0 420 130" style="width:100%;height:auto" id="concept"></svg><div class="prob" id="defBox" style="font-size:16px;display:none">전도: 온도가 높은 부분에서 온도가 낮은 부분으로 고체 물질을 따라 열이 이동하는 방식</div>
-     <div class="muted">고체의 한 부분을 가열하면 그 부분의 온도가 높아집니다. 그리고 가열한 부분에서 온도가 낮은 주변으로 열이 이동해 주변의 온도도 높아집니다.</div>
+     <svg viewBox="0 0 440 170" style="width:100%;height:auto" id="concept"></svg>
+     <div class="muted">온도가 높아진 액체와 기체가 위로 올라가면서 열이 이동해요. 온도가 낮은 액체와 기체는 아래로 내려가요. 이 과정이 반복되면서 열이 이동해요.</div>
+     <div class="prob" id="defBox" style="font-size:19px;display:none">대류: 액체나 기체와 같은 물질을 가열할 때, 온도가 높아진 물질이 위로 올라가고 온도가 낮은 물질이 아래로 내려가면서 열이 이동하는 방식</div>
     </div>
     <div class="card" style="margin-top:10px">
-     <h3>고체에서 열이 이동하는 방식을 설명해 봐요</h3>
-     <textarea id="essay" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)" placeholder="온도가 높은 부분에서 ..."></textarea>
+     <h3>액체와 기체에서 열이 이동하는 방식을 설명해 봐요</h3>
+     <textarea id="essay" rows="3" style="width:100%;border-radius:10px;border:1px solid var(--line);padding:8px;background:var(--bg);color:var(--ink)" placeholder="액체나 기체를 가열하면 ..."></textarea>
      <button class="ghost" id="essayBtn">예시 답 보기</button>
-     <div class="why" id="essayWhy">온도가 높은 부분에서 온도가 낮은 부분으로 고체 물질을 따라 열이 이동해요. 이것을 <b>전도</b>라고 해요.<br>석쇠 고기도 석쇠에 닿은 부분에서 닿지 않은 부분으로 고기를 따라 열이 전도되어 모두 익어요.</div>
+     <div class="why" id="essayWhy">액체나 기체를 가열하면 온도가 높아진 물질이 위로 올라가고, 온도가 낮은 물질이 아래로 내려오면서 열이 이동해요. 이것을 <b>대류</b>라고 해요.<br>찜기도 아래에서 데워진 수증기가 위로 올라가서 위층 만두까지 골고루 익어요.</div>
     </div>
    </div>
    <div>
-    <div class="row" style="justify-content:space-between"><h3>생각해 봐요</h3><span class="score" id="rScore">0 / 4</span></div>
+    <div class="row" style="justify-content:space-between"><h3>생각해 봐요</h3><span class="score" id="rScore">0 / 5</span></div>
     <div id="reasonQ" style="display:grid;gap:8px"></div>
     <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="big" data-go="5">생활 속 예로 가요</button></div>
    </div>
   </div>
  </section>
- <!-- 6 생활 속 예 -->
+
  <section class="step" id="s5">
-  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>생활 속에서 고체를 따라 열이 이동하는 예</h2><span class="score" id="lScore">0 / 6</span></div>
+  <div class="row" style="justify-content:space-between;margin-bottom:8px"><h2>생활 속에서 대류로 열이 이동하는 예</h2><span class="score" id="lScore">0 / 6</span></div>
   <div class="lgrid" id="life"></div>
-  <div class="card" style="margin-top:12px"><h3>스스로 평가하기 <span class="muted">실험관찰 41쪽</span></h3><div class="self" id="selfEval"></div></div>
-  <div class="next"><span class="jua" style="color:var(--cu)">다음 시간 예고</span> 액체와 기체에서는 열이 어떻게 이동할까?</div>
+  <div class="grid2" style="margin-top:10px">
+   <div class="card"><h3>스스로 평가하기 <span class="muted">실험관찰 43쪽</span></h3><div class="selfev" id="selfev"></div></div>
+   <div class="next" style="margin-top:0"><span class="jua" style="color:var(--cu)">짝꿍과 이야기해요</span> 대류를 이용한 예시에는 또 무엇이 있을까요?<br><br><span class="jua" style="color:var(--cu)">다음 시간 예고</span> 빛에 의해 열이 이동할 수 있을까?</div>
+  </div>
  </section>
 </main>
 <footer><span class="lb">지금 할 일</span><span id="guide"></span></footer>
@@ -255,162 +252,183 @@ table.rec td svg{display:block;margin:2px auto 0;width:100%;height:8px}
 
 <script>
 {
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* 중요한 낱말 진하게 */
+const KW=['대류','전도','고체 물질을 따라','온도가 높아진','온도가 높은','온도가 낮아진','온도가 낮은','위로 올라간','위로 올라가','아래로 내려','데워진','고온용 열 변색 붙임딱지'];
+const KWR=new RegExp('('+KW.sort((a,b)=>b.length-a.length).join('|')+')','g');
+const hl=s=>String(s).split(/(<[^>]*>)/).map((p,i)=>i%2?p:p.replace(KWR,'<b class="kw">$1</b>')).join('');
+function lbl(t){const i=t.indexOf(' ');if(t.length>4&&i>0)return `<text y="37" text-anchor="middle" font-size="13" fill="var(--ink)"><tspan x="0">${t.slice(0,i)}</tspan><tspan x="0" dy="15">${t.slice(i+1)}</tspan></text>`;return `<text y="44" text-anchor="middle" font-size="14" fill="var(--ink)">${t}</text>`}
+document.querySelectorAll('#dumpWhy,#essayWhy,.prob,#s4 .muted,.next').forEach(e=>e.innerHTML=hl(e.innerHTML));
+const GL=560,GCELL=[];for(let s=16;s<=544;s+=33)GCELL.push(s);
+
 /* ---------- 소리 ---------- */
 let AC=null,muted=false;
 function ac(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();}catch(e){}return AC}
 document.addEventListener('pointerdown',ac,{passive:true});
 function tone(f,d,type,v,w){if(muted)return;const a=ac();if(!a)return;const t=a.currentTime+(w||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.06,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
-function noise(d,f,v){if(muted)return;const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=a.createGain();g.gain.value=v||.05;s.connect(fl);fl.connect(g);g.connect(a.destination);s.start()}
-const SFX={wear(){noise(.25,2200,.04);tone(784,.12,'sine',.06,.05);tone(1047,.12,'sine',.06,.15);tone(1319,.3,'sine',.06,.25)},click(){tone(1100,.05,'square',.035)},ding(){tone(1320,.5,'sine',.06);tone(1760,.35,'sine',.035,.06)},ok(){tone(660,.12,'sine',.06);tone(990,.18,'sine',.06,.1)},no(){tone(230,.2,'triangle',.07)},ignite(){noise(.18,3500,.07);noise(.4,900,.04)},puff(){noise(.35,500,.06)},stick(){noise(.05,2500,.04)},hot(){tone(520,.14,'sawtooth',.04);tone(390,.22,'sawtooth',.04,.12)}};
+function noise(d,f,v,type){if(muted)return;const a=ac();if(!a)return;const n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(type==='flat'?1:(1-i/n));const s=a.createBufferSource();s.buffer=b;const fl=a.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=a.createGain();g.gain.setValueAtTime(v||.05,a.currentTime);if(type==='flat')g.gain.linearRampToValueAtTime(0,a.currentTime+d);s.connect(fl);fl.connect(g);g.connect(a.destination);s.start()}
+const SFX={click(){tone(1100,.05,'square',.035)},ding(){tone(1320,.5,'sine',.06);tone(1760,.35,'sine',.035,.06)},ok(){tone(660,.12,'sine',.06);tone(990,.18,'sine',.06,.1)},no(){tone(230,.2,'triangle',.07)},ignite(){noise(.18,3500,.07);noise(.4,900,.04)},puff(){noise(.35,500,.06)},stick(){noise(.05,2500,.04)},pour(){noise(1.6,1200,.05,'flat')},drip(){tone(900,.08,'sine',.05);tone(1400,.06,'sine',.03,.05)},hot(){tone(520,.14,'sawtooth',.04);tone(390,.22,'sawtooth',.04,.12)},wear(){noise(.25,2200,.04);tone(784,.12,'sine',.06,.05);tone(1047,.12,'sine',.06,.15);tone(1319,.3,'sine',.06,.25)}};
 function drawMute(){$('#mute').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${muted?'<path d="M17 9l5 6M22 9l-5 6"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'}</svg>`}
 $('#mute').onclick=()=>{muted=!muted;drawMute();if(!muted)SFX.click()};drawMute();
 
 /* ---------- 단계 ---------- */
 const STEPS=['지난 시간','예상하기','실험하기','결과 정리','까닭 추리','생활 속 예'];
-const stepDone=[false,false,false,false,false,false];let cur=0,labOpen=false;
+const stepDone=[0,0,0,0,0,0];let cur=0,labOpen=false;
 function drawTabs(){$('#tabs').innerHTML=STEPS.map((s,i)=>`<button data-i="${i}" class="${i===cur?'on':''}" ${i===2&&!labOpen?'disabled':''}>${s}${stepDone[i]?'<span class="ck">✓</span>':''}</button>`).join('')}
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)go(+b.dataset.i)});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
-const GUIDE0=['문제를 누르면 바로 정답과 풀이가 나와요.','붙일 것을 고르고, 두 구리판의 결과를 예상해요.','','불꽃 칸부터 색이 변한 순서대로 그어 화살표를 그려요.','문제를 풀고, 열이 이동하는 방식을 내 말로 써 봐요.','카드마다 알맞은 답을 골라요.'];
-function go(i){cur=i;$$('section.step').forEach((s,k)=>s.classList.toggle('on',k===i));drawTabs();if(i===2)labGuide();else guide(GUIDE0[i]);if(i===3)drawBoards();if(i===4)drawSummary();SFX.click()}
-function guide(t){$('#guide').textContent=t}
+const GUIDE0=['문제를 누르면 바로 정답과 풀이가 나와요.','물과 공기에 쓸 것을 고르고, 결과를 예상해요.','','화살표 방향을 맞추고 문장의 알맞은 말을 고른 뒤 "확인"을 눌러요.','문제를 풀고, 열이 이동하는 방식을 내 말로 써 봐요.','카드마다 알맞은 답을 골라요.'];
+function go(i){cur=i;$$('section.step').forEach((s,k)=>s.classList.toggle('on',k===i));drawTabs();if(i===2)labGuide();else guide(GUIDE0[i]);if(i===3){drawBoards();drawRec()}SFX.click()}
+function guide(t){$('#guide').innerHTML=hl(t)}
 
-/* ---------- 문제 공용 ---------- */
 function mcq(box,items,scoreEl,total,onAll){let right=0,answered=0;
- box.innerHTML=items.map((it,qi)=>`<div class="card q" data-q="${qi}">${it.svg||''}<div class="qt">${it.q}</div><div class="opts">${it.o.map((o,oi)=>`<button class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="why"></div></div>`).join('');
- box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const c=b.closest('.q');if(c.dataset.done)return;const it=items[+c.dataset.q],oi=+b.dataset.o;
-  const w=c.querySelector('.why');
-  if(oi===it.a){b.classList.add('right');c.dataset.done=1;answered++;if(!c.dataset.miss)right++;SFX.ok();w.innerHTML='<b>맞아요!</b> '+it.y;}
-  else{b.classList.add('wrong');c.dataset.miss=1;SFX.no();w.innerHTML='<b>다시 생각해 봐요.</b> '+((it.n&&it.n[oi])||'');}
-  w.classList.add('show');scoreEl.textContent=`${right} / ${total}`;if(answered===items.length&&onAll)onAll()});}
+ box.innerHTML=items.map((it,qi)=>`<div class="card q" data-q="${qi}">${it.svg||''}<div class="qt">${hl(it.q)}</div><div class="opts">${it.o.map((o,oi)=>`<button class="opt" data-o="${oi}">${o}</button>`).join('')}</div><div class="why"></div></div>`).join('');
+ box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const c=b.closest('.q');if(c.dataset.done)return;const it=items[+c.dataset.q],oi=+b.dataset.o;const w=c.querySelector('.why');
+  if(oi===it.a){b.classList.add('right');c.dataset.done=1;answered++;if(!c.dataset.miss)right++;SFX.ok();w.innerHTML='<b>맞아요!</b> '+hl(it.y)}
+  else{b.classList.add('wrong');c.dataset.miss=1;SFX.no();w.innerHTML='<b>다시 생각해 봐요.</b> '+hl((it.n&&it.n[oi])||'')}
+  w.classList.add('show');scoreEl.textContent=`${right} / ${total}`;if(answered===items.length&&onAll)onAll()})}
 
-/* 지난 시간 (교과 일반 내용으로 구성) */
+/* 지난 시간 */
 mcq($('#quiz'),[
- {q:'"20 ℃"는 어떻게 읽을까요?',o:['이십 도씨','섭씨 이십 도','이십 시','이십 도 씨디'],a:1,y:'℃는 "섭씨 도"라고 읽어요. 20 ℃는 섭씨 이십 도예요.',n:{0:'"도씨"라고 읽지 않아요. ℃는 "섭씨 도"라고 읽어요.'}},
- {q:'고체(책상, 컵 겉면)의 온도를 잴 때 알맞은 온도계는?',o:['알코올 온도계','적외선 온도계','귀 체온계'],a:1,y:'적외선 온도계는 고체 표면에 겨누고 버튼을 눌러 온도를 재요.',n:{0:'알코올 온도계는 주로 액체나 기체의 온도를 재요.',2:'귀 체온계는 사람의 체온을 재요.'}},
- {q:'온도가 다른 두 물질이 닿아 있으면 열은 어떻게 이동할까요?',o:['온도가 낮은 쪽 → 높은 쪽','온도가 높은 쪽 → 낮은 쪽','이동하지 않아요'],a:1,y:'열은 온도가 높은 물질에서 낮은 물질로 이동해요.',n:{0:'반대예요. 열은 따뜻한 쪽에서 차가운 쪽으로 가요.'}},
- {q:'따뜻한 물이 든 캔을 차가운 물에 넣었어요. 시간이 지나면?',o:['따뜻한 물만 더 따뜻해져요','두 물의 온도가 점점 비슷해져요','차가운 물만 더 차가워져요'],a:1,y:'따뜻한 물은 온도가 낮아지고 차가운 물은 높아져서 점점 비슷해져요.'},
- {q:'두 물질 사이의 열 이동은 언제 멈출까요?',o:['두 물질의 온도가 같아질 때','따뜻한 물질이 0 ℃가 될 때','5분이 지나면'],a:0,y:'두 물질의 온도가 같아지면 열이 더 이상 이동하지 않아요.'},
- {q:'얼음 위에 생선을 올려 두면 열은 어디로 이동할까요?',o:['얼음 → 생선','생선 → 얼음','이동하지 않아요'],a:1,y:'생선의 온도가 더 높아서 열이 생선에서 얼음으로 이동해요. 그래서 생선이 차가워져요.',n:{0:'"차가움"이 이동하는 것이 아니에요. 열은 온도가 높은 생선에서 얼음으로 가요.'}},
- {q:'차가운 음료 캔을 손으로 잡으면 손이 차가워지는 까닭은?',o:['캔의 차가움이 손으로 이동해서','손의 열이 캔으로 이동해서','손에 물이 묻어서'],a:1,y:'온도가 높은 손에서 온도가 낮은 캔으로 열이 이동해서 손이 차가워져요.',n:{0:'"차가움"이 이동하는 것이 아니에요. 열이 손에서 캔으로 가요.'}}
-],$('#qScore'),7,()=>{stepDone[0]=true;drawTabs();guide('다 풀었어요! "오늘 실험으로 가요"를 눌러요.')});
-
-/* ---------- 구리판 모양 ---------- */
-const PH=64;const P=(u,v,h)=>[190+u+.35*v,430-.55*v-(h||0)];
-const PLATES=[
- {name:'긴 구리판',poly:[[0,70],[400,70],[400,114],[0,114]],L:392,D:150,
-  at(s){return [392-s,92]}},
- {name:'ㄷ자 모양 구리판',poly:[[0,20],[250,20],[250,64],[44,64],[44,166],[250,166],[250,210],[0,210]],L:582,D:330,
-  at(s){if(s<=218)return [240-s,42];if(s<=364)return [22,42+(s-218)];return [22+(s-364),188]}}];
-PLATES.forEach(p=>{p.cells=[];for(let s=20;s<=p.L-14;s+=36)p.cells.push(s);p.heat=p.at(6)});
-const lerp=(a,b,t)=>a+(b-a)*t;
-function stColor(f){f=Math.max(0,Math.min(1,f));const A=[238,106,140],B=[246,186,203],C=[252,250,250];const [x,y,t]=f<.5?[A,B,f*2]:[B,C,(f-.5)*2];return `rgb(${x.map((c,i)=>Math.round(lerp(c,y[i],t))).join(',')})`}
-
-/* 위에서 본 그림 (예상·결과용) */
-function topView(pi,o){o=o||{};const p=PLATES[pi];const us=p.poly.map(q=>q[0]),vs=p.poly.map(q=>q[1]);
- const umin=Math.min(...us)-14,umax=Math.max(...us)+30,vmin=Math.min(...vs)-12,vmax=Math.max(...vs)+12;
- const X=u=>u-umin,Y=v=>vmax-v,W=umax-umin,H=vmax-vmin;
- let s=`<svg viewBox="0 0 ${W} ${H}" ${o.attr||''}><defs><marker id="ah${o.id||''}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="${o.mw||4}" markerHeight="${o.mw||4}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${o.ac||'#e8452c'}"/></marker></defs>`;
- s+=`<polygon points="${p.poly.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="#d08a4f" stroke="#9a5524" stroke-width="2"/>`;
- const z=o.cell||26;
- p.cells.forEach((c,i)=>{const [u,v]=p.at(c);const f=o.fill?o.fill(i):0;s+=`<rect data-i="${i}" x="${X(u)-z/2}" y="${Y(v)-z/2}" width="${z}" height="${z}" rx="4" fill="${stColor(f)}" stroke="#9a5524" stroke-width="1.5"/>`});
- const [hu,hv]=p.heat;s+=`<g transform="translate(${X(hu)},${Y(hv)})" pointer-events="none"><path d="M0 -14 C8 -4 9 4 0 10 C-9 4 -8 -4 0 -14Z" fill="#ff9f1c" stroke="#e8452c" stroke-width="2" opacity=".95"/></g>`;
- if(o.arrow&&o.arrow.length>1)s+=`<polyline points="${o.arrow.map(q=>X(q[0])+','+Y(q[1])).join(' ')}" fill="none" stroke="${o.ac||'#e8452c'}" stroke-width="${o.aw||6}" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ah${o.id||''})" ${o.dash?'stroke-dasharray="10 8"':''} pointer-events="none"/>`;
- if(o.text)s+=`<text x="${W/2}" y="${H/2+6}" text-anchor="middle" font-size="22" font-family="Jua" fill="#fff" stroke="#9a5524" stroke-width="4" paint-order="stroke">${o.text}</text>`;
- return s+'</svg>'}
-const pathPts=(pi,a,b)=>{const p=PLATES[pi],r=[];const st=a<b?6:-6;for(let s=a;st>0?s<=b:s>=b;s+=st)r.push(p.at(s));return r};
+ {q:'고체에서 열은 어떻게 이동할까요?',o:['온도가 높은 부분 → 낮은 부분으로 물질을 따라','온도가 낮은 부분 → 높은 부분으로','공기를 건너 한꺼번에'],a:0,y:'고체에서는 온도가 높은 부분에서 낮은 부분으로 고체 물질을 따라 열이 이동해요.'},
+ {q:'고체에서 열이 이동하는 방식을 무엇이라고 할까요?',o:['증발','전도','응결'],a:1,y:'고체 물질을 따라 열이 이동하는 방식을 전도라고 해요.'},
+ {q:'긴 구리판의 한쪽 끝을 가열했을 때 붙임딱지 색은?',o:['모두 한꺼번에 변했어요','가열한 끝부터 반대쪽 끝으로 차례로 변했어요','반대쪽 끝부터 변했어요'],a:1,y:'가열한 곳에서 먼 곳으로 차례로 색이 변했어요.'},
+ {q:'ㄷ자 모양 구리판에서 열은 어떻게 이동했나요?',o:['끊어진 곳을 건너 바로 이동했어요','구리판을 따라 돌아서 이동했어요'],a:1,y:'열은 끊어진 곳을 건너뛰지 않고 구리판을 따라 이동했어요.'},
+ {q:'뜨거운 국에 금속 숟가락을 담가 두면?',o:['숟가락 손잡이까지 점점 뜨거워져요','숟가락은 차가워져요','국만 더 뜨거워져요'],a:0,y:'국에 담긴 부분에서 손잡이 쪽으로 열이 전도되어요.'},
+ {q:'온도가 다른 두 물질이 닿아 있을 때 열의 이동 방향은?',o:['온도가 높은 물질 → 낮은 물질','온도가 낮은 물질 → 높은 물질'],a:0,y:'열은 온도가 높은 물질에서 낮은 물질로 이동해요.'},
+ {q:'뜨거운 물과 차가운 물을 섞으면 미지근한 물이 되는 까닭은?',o:['차가운 물에서 뜨거운 물로 열이 이동해서','뜨거운 물에서 차가운 물로 열이 이동해서','물의 양이 많아져서'],a:1,y:'뜨거운 물에서 차가운 물로 열이 이동하면서 미지근한 물이 돼요.'}
+],$('#qScore'),7,()=>{stepDone[0]=1;drawTabs();guide('다 풀었어요! "오늘 실험으로 가요"를 눌러요.')});
 
 /* ---------- 예상하기 ---------- */
-const TOOLS=[['알코올 온도계','알코올 온도계는 액체나 기체의 온도를 재요. 구리판 같은 고체에는 쓰기 어려워요.'],['적외선 온도계','적외선 온도계는 한 번에 한 곳만 재요. 여러 곳이 변하는 모습을 한눈에 보기 어려워요.'],['저온용 열 변색 붙임딱지','저온용은 낮은 온도에서도 색이 변해서, 불로 가열하는 실험에서는 차이를 보기 어려워요.'],['고온용 열 변색 붙임딱지','맞아요! 고온용 열 변색 붙임딱지는 온도가 높아지면 색이 변해요. 여러 장을 붙이면 열이 어디로 가는지 한눈에 보여요.']];
-let toolOk=false;const pred=[null,null];
-$('#toolOpts').innerHTML=TOOLS.map((t,i)=>`<button class="opt" data-i="${i}">${t[0]}</button>`).join('');
-$('#toolOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||toolOk)return;const i=+b.dataset.i;const w=$('#toolWhy');w.classList.add('show');
- if(i===3){toolOk=true;b.classList.add('right');SFX.ok();w.innerHTML='<b>맞아요!</b> '+TOOLS[i][1].slice(5)}else{b.classList.add('wrong');SFX.no();w.innerHTML='<b>잠깐!</b> '+TOOLS[i][1]}checkPred()});
-$('#meatBtn').onclick=()=>{$('#meatWhy').classList.add('show');SFX.click()};$('#panBtn').onclick=()=>{$('#panWhy').classList.add('show');SFX.click()};
-const PRED=[
- [['가열한 끝부터 반대쪽 끝으로 차례로',{arrow:pathPts(0,10,350)}],['모두 한꺼번에 변해요',{fill:()=>1,text:'한꺼번에!'}],['반대쪽 끝부터 가열한 쪽으로',{arrow:pathPts(0,350,10)}]],
- [['구리판을 따라 돌아서 차례로',{arrow:pathPts(1,10,560)}],['끊어진 곳을 건너 바로 위로',{arrow:[[240,50],[240,180],[30,180]],dash:true}],['모두 한꺼번에 변해요',{fill:()=>1,text:'한꺼번에!'}]]];
-[0,1].forEach(pi=>{$('#pred'+pi).innerHTML=PRED[pi].map((o,i)=>`<button class="tile" data-i="${i}">${topView(pi,Object.assign({id:'p'+pi+i,cell:20,aw:pi?6:10,mw:pi?4:3,ac:'#1d2433'},o[1]))}${o[0]}</button>`).join('');
+const TOOLS=[
+ [['잉크','맞아요! 잉크를 넣으면 물이 움직이는 모습이 눈에 보여요.'],['고온용 열 변색 붙임딱지','물속에 넣으면 떨어지기 쉽고, 물이 움직이는 모습은 보이지 않아요.'],['알코올 온도계','한 번에 한 곳의 온도만 알 수 있어요. 물이 움직이는 모습은 보이지 않아요.'],['소금','소금은 물에 녹으면 보이지 않아요.']],
+ [['고온용 열 변색 붙임딱지','맞아요! 데워진 공기가 닿는 곳부터 붙임딱지 색이 변해서 공기의 움직임을 알 수 있어요.'],['잉크','잉크는 공기 속에 띄울 수 없어요.'],['저온용 열 변색 붙임딱지','저온용은 손의 온도에도 색이 변해서, 촛불 실험에서는 차이를 보기 어려워요.'],['알코올 온도계','한 번에 한 곳의 온도만 알 수 있어요.']]];
+const toolOk=[false,false],pred=[null,null];
+[0,1].forEach(k=>{$('#tool'+k).innerHTML=TOOLS[k].map((t,i)=>`<button class="opt" data-i="${i}">${t[0]}</button>`).join('');
+ $('#tool'+k).addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||toolOk[k])return;const i=+b.dataset.i,w=$('#toolWhy'+k);w.classList.add('show');
+  if(i===0){toolOk[k]=true;b.classList.add('right');SFX.ok();w.innerHTML='<b>맞아요!</b> '+hl(TOOLS[k][0][1].slice(5))}else{b.classList.add('wrong');SFX.no();w.innerHTML='<b>잠깐!</b> '+hl(TOOLS[k][i][1])}checkPred()})});
+$('#dumpBtn').onclick=()=>{$('#dumpWhy').classList.add('show');SFX.click()};
+const AH=(id,c)=>`<marker id="${id}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`;
+function tankMini(arrowD,blob){return `<svg viewBox="0 0 160 100"><defs>${AH('pm'+Math.random().toString(36).slice(2,7),'#1d2433')}</defs><rect x="10" y="18" width="140" height="66" rx="4" fill="#cfe6ff" stroke="#6b8db5" stroke-width="2"/><rect x="66" y="86" width="28" height="14" rx="2" fill="#e8452c"/>${blob||''}${arrowD||''}</svg>`.replace(/url\(#pm\)/g,'')}
+function predTank(kind){const id='pm'+kind;const m=`<defs>${AH(id,'#3b2a8a')}</defs>`;let a='';
+ if(kind===0)a=`<circle cx="80" cy="76" r="6" fill="#3b2a8a" opacity=".8"/><path d="M80 70 V30" stroke="#3b2a8a" stroke-width="4" marker-end="url(#${id})"/>`;
+ if(kind===1)a=`<circle cx="80" cy="78" r="6" fill="#3b2a8a" opacity=".8"/><path d="M80 66 V82" stroke="#3b2a8a" stroke-width="4" marker-end="url(#${id})"/>`;
+ if(kind===2)a=`<circle cx="80" cy="76" r="7" fill="#3b2a8a" opacity=".8"/><text x="80" y="50" text-anchor="middle" font-size="14" fill="#3b2a8a">그대로</text>`;
+ return `<svg viewBox="0 0 160 100">${m}<rect x="10" y="14" width="140" height="70" rx="4" fill="#cfe6ff" stroke="#6b8db5" stroke-width="2"/><rect x="62" y="86" width="36" height="13" rx="2" fill="#e8452c"/>${a}</svg>`}
+function predBox(kind){const f=i=>{const d=Math.abs(GCELL[i]/GL-.5);return kind===0?(d<.18?1:0):kind===1?(d>.38?1:0):1};
+ return `<svg viewBox="0 0 160 104">${boxSVG(22,12,134,100,60,26,2)}${uStrip(78,20,72,44,f,8,'',54)}${tealight(78,100,true,.5)}${kind===2?'<text x="78" y="56" text-anchor="middle" font-size="13" fill="#e8452c" font-family="Jua">한꺼번에!</text>':''}</svg>`}
+const PRED=[[['위로 올라가요',predTank(0)],['아래로 가라앉아요',predTank(1)],['그대로 있어요',predTank(2)]],[['위쪽(천장 가운데)부터',predBox(0)],['아래쪽 끝부터',predBox(1)],['모두 한꺼번에',predBox(2)]]];
+[0,1].forEach(pi=>{$('#pred'+pi).innerHTML=PRED[pi].map((o,i)=>`<button class="tile" data-i="${i}">${o[1]}${o[0]}</button>`).join('');
  $('#pred'+pi).addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b)return;pred[pi]=+b.dataset.i;$$('#pred'+pi+' .tile').forEach(t=>t.classList.toggle('on',t===b));SFX.click();checkPred()})});
-function checkPred(){const ok=toolOk&&pred[0]!=null&&pred[1]!=null;$('#toLab').disabled=!ok;if(cur===1)guide(!toolOk?'구리판에 붙일 것을 골라요.':ok?'예상을 마쳤어요! "실험하러 가요"를 눌러요.':'두 구리판에서 색이 어떻게 변할지 예상해서 골라요.');if(ok&&!labOpen){labOpen=true;stepDone[1]=true;drawTabs()}}
+function checkPred(){const ok=toolOk[0]&&toolOk[1]&&pred[0]!=null&&pred[1]!=null;$('#toLab').disabled=!ok;
+ if(cur===1)guide(!(toolOk[0]&&toolOk[1])?'물과 공기에서 열의 이동을 보려면 무엇을 쓸지 골라요.':ok?'예상을 마쳤어요! "실험하러 가요"를 눌러요.':'두 실험의 결과를 예상해서 골라요.');
+ if(ok&&!labOpen){labOpen=true;stepDone[1]=1;drawTabs()}}
 $('#toLab').onclick=()=>go(2);
 
-/* ---------- 실험 ---------- */
-const REC=[30,60,90,120,150,180];
+/* ---------- 실험 상태 ---------- */
+const REC=[[10,20,30,60],[20,40,60,90,120]];
 const fmtT=t=>t%60?`${Math.floor(t/60)?Math.floor(t/60)+'분 ':''}${t%60}초`:`${t/60}분`;
 const SPEEDS=[5,10,20,60];let speed=10,paused=false,showArrows=false;
-const S={plate:0,coat:false,goggles:false,gloves:false,stuck:false,clamped:false,candle:false,lit:false,out:false,cooling:false,t:0,ri:0,wait:false,done:[false,false],rec:[[],[]],sim:null,busy:false};
-function newSim(pi){const p=PLATES[pi],dx=4,n=Math.round(p.L/dx)+1;return {dx,n,T:new Float64Array(n).fill(20),D:p.D*(0.95+Math.random()*.1),th:p.cells.map(()=>45+(Math.random()-.5)*.8)}}
-S.sim=newSim(0);
-function step(sim,dt,heat,K){const {n,dx,D}=sim,T=sim.T,N=new Float64Array(n);for(let i=0;i<n;i++){const l=T[i?i-1:0],r=T[i<n-1?i+1:n-1];let d=D*(l-2*T[i]+r)/(dx*dx)-K*(T[i]-20);if(heat&&i*dx<12)d+=1*(300-T[i]);N[i]=T[i]+d*dt}sim.T=N}
-const Tat=(sim,s)=>sim.T[Math.min(sim.n-1,Math.round(s/sim.dx))];
-const cellF=(i)=>{const p=PLATES[S.plate];return (Tat(S.sim,p.cells[i])-S.sim.th[i]+3)/6};
+const S={exp:0,coat:false,goggles:false,gloves:false,
+ film:false,drops:0,cups:false,tank:false,water:0,pouring:false,calmAt:0,ink:false,hot:false,
+ stuck:false,candle:false,lit:false,boxX:160,boxIn:false,out:false,cooling:false,
+ t:0,ri:0,wait:false,done:[false,false],rec:[[],[]],busy:false};
+const now=()=>performance.now()/1000;
+const wOk=()=>S.water>=.62;
 
-/* 장면 그리기 */
+/* 잉크 입자 (통 안 좌표 0~1, 0=바닥) */
+const NP=340;let parts=[];
+function resetInk(n){n=n||2;parts=[];const cnt=n>=5?620:Math.min(NP,110+70*n),rad=n>=5?.16:.026+.006*n;for(let i=0;i<cnt;i++){const a=Math.random()*6.283,r=Math.sqrt(Math.random())*rad;parts.push({x:.5+Math.cos(a)*r*1.4,y:.055+Math.sin(a)*r*.7,rel:Math.random()*14+Math.random()*2})}}
+const flowStrength=()=>Math.min(1,S.t/4);
+function inkStep(dt){const k=flowStrength(),A=.019*(.95+inkJ*.1);for(const p of parts){if(S.t<p.rel){p.x+=(Math.random()-.5)*.002;continue}
+ const X=p.x,Y=p.y;let u=A*Math.PI*Math.sin(2*Math.PI*X)*Math.cos(Math.PI*Y)*-1,v=-A*2*Math.PI*Math.cos(2*Math.PI*X)*Math.sin(Math.PI*Y);
+ // 아래 식은 가운데에서 위로 올라가게 부호를 맞춤
+ u=-u;v=v;v+= .11*Math.exp(-(((X-.5)/.09)**2))*Math.exp(-Y/.35);
+ p.x+=u*k*dt+(Math.random()-.5)*.012*Math.sqrt(dt);p.y+=v*k*dt+(Math.random()-.5)*.012*Math.sqrt(dt);
+ p.x=Math.max(.01,Math.min(.99,p.x));p.y=Math.max(.01,Math.min(.985,p.y))}}
+let inkJ=Math.random();
+
+/* 기체: 천장 붙임딱지 */
+function newGas(){return {dx:4,n:141,T:new Float64Array(141).fill(20),D:130*(.93+Math.random()*.14),th:GCELL.map(()=>45+(Math.random()-.5)*.8)}}
+let gas=newGas();
+function gasStep(dt,heat,K){const {n,dx,D}=gas,T=gas.T,N=new Float64Array(n);for(let i=0;i<n;i++){const l=T[i?i-1:0],r=T[i<n-1?i+1:n-1];let d=D*(l-2*T[i]+r)/(dx*dx)-K*(T[i]-20);if(heat&&Math.abs(i*dx-280)<12)d+=.35*(300-T[i]);N[i]=T[i]+d*dt}gas.T=N}
+const gF=i=>(gas.T[Math.round(GCELL[i]/4)]-gas.th[i]+3)/6;
+function stColor(f){f=Math.max(0,Math.min(1,f));const A=[42,125,225],B=[178,150,228],C=[232,69,44];const [x,y,t]=f<.5?[A,B,f*2]:[B,C,(f-.5)*2];return `rgb(${x.map((c,i)=>Math.round(c+(y[i]-c)*t)).join(',')})`}
+
+/* ---------- 장면 ---------- */
 const svg=$('#scene');
-const HOME={coat:[34,500],goggles:[92,500],gloves:[150,500],sticker:[212,500],plate:[290,500],candle:[368,500],lighter:[424,500],snuffer:[484,500]};
-const LABEL={coat:'실험복',goggles:'보안경',gloves:'장갑',sticker:'붙임딱지',plate:'구리판',candle:'초',lighter:'점화기',snuffer:'불끄개'};
+const TANK={x:155,y:200,w:310,h:170};const WATER_TOP=()=>TANK.y+TANK.h-3-(TANK.h-6)*S.water;
+const BOX={w:260,top:150,bot:430};const CANDLE_X=470;
+function uAt(f,cx,yt,yb,hw){const V=yb-yt,T=2*V+2*hw,s=f*T;if(s<=V)return [cx-hw,yb-s];if(s<=V+2*hw)return [cx-hw+(s-V),yt];return [cx+hw,yt+(s-V-2*hw)]}
+function uStrip(cx,yt,yb,hw,fill,z,cls,wall){const sw=z+4;let o=`<path d="M${cx-wall} ${yb} H${cx-hw} V${yt} H${cx+hw} V${yb} H${cx+wall}" fill="none" stroke="#fff" stroke-width="${sw}" stroke-linejoin="miter" opacity=".95"/><path d="M${cx-wall} ${yb} H${cx-hw} V${yt} H${cx+hw} V${yb} H${cx+wall}" fill="none" stroke="#c9ced8" stroke-width="1" />`;
+ GCELL.forEach((c,i)=>{const [x,y]=uAt(c/GL,cx,yt,yb,hw);o+=`<rect ${cls?`class="${cls}"`:''} x="${(x-z/2).toFixed(1)}" y="${(y-z/2).toFixed(1)}" width="${z}" height="${z}" rx="${z/5}" fill="${stColor(fill(i))}"/>`});return o}
+function boxSVG(L,top,R,bot,nw,nh,sw){const dx=sw*5,dy=-sw*4;return `<path d="M${L+dx} ${bot+dy} V${top+dy} H${R+dx} V${bot+dy}" fill="none" stroke="#b8c0cc" stroke-width="${sw*.6}"/><path d="M${L} ${top} L${L+dx} ${top+dy} M${R} ${top} L${R+dx} ${top+dy} M${R} ${bot} L${R+dx} ${bot+dy}" stroke="#b8c0cc" stroke-width="${sw*.6}"/>
+ <path d="M${L} ${bot} V${top} H${R} V${bot} H${(L+R)/2+nw/2} V${bot-nh} H${(L+R)/2-nw/2} V${bot} Z" fill="#e8f3ff" fill-opacity=".22" stroke="#8a93a6" stroke-width="${sw}" stroke-linejoin="round"/>`}
+function tealight(x,y,lit,sc){sc=sc||1;return `<g transform="translate(${x},${y}) scale(${sc})"><ellipse cx="0" cy="0" rx="20" ry="4" fill="#0002"/><path d="M-18 -16 L18 -16 L16 0 L-16 0Z" fill="#c9ced8" stroke="#8a93a6" stroke-width="1.5"/><ellipse cx="0" cy="-16" rx="18" ry="4" fill="#fbf7ee" stroke="#c9b48a"/><line x1="0" y1="-16" x2="0" y2="-23" stroke="#333" stroke-width="2"/>${lit?'<path class="flame" d="M0 -50 C9 -38 8 -28 0 -22 C-8 -28 -9 -38 0 -50Z" fill="#ffb627"/><path class="flame" d="M0 -40 C4 -33 4 -27 0 -24 C-4 -27 -4 -33 0 -40Z" fill="#fff3c4"/>':''}</g>`}
+const HOMES=[34,90,146,202,258,314,370,426,482].map(x=>[x,500]);
+const ITEMS=[['coat','gloves','goggles'],[]];
+function trayList(){return S.exp===0?['coat','goggles','gloves','film','cups','tank','water','dropper','hotcup']:['coat','goggles','gloves','sticker','candle','lighter','snuffer']}
+const LABEL={coat:'실험복',goggles:'보안경',gloves:'장갑',film:'필름 2장',cups:'컵 2개',tank:'사각 통',water:'물',dropper:'잉크 스포이트',hotcup:'뜨거운 물',sticker:'붙임딱지',candle:'초',lighter:'점화기',snuffer:'불끄개'};
+function homeOf(k){const i=trayList().indexOf(k);return HOMES[i]||[0,0]}
 function itemArt(k){switch(k){
  case 'coat':return '<path d="M-16 -18 L-6 -22 L0 -12 L6 -22 L16 -18 L22 4 L14 6 L13 -4 L13 20 L-13 20 L-13 -4 L-14 6 L-22 4Z" fill="#fff" stroke="#8a93a6" stroke-width="2"/><line x1="0" y1="-12" x2="0" y2="20" stroke="#8a93a6" stroke-width="1.5"/>';
  case 'goggles':return '<rect x="-22" y="-9" width="44" height="18" rx="9" fill="#cfe6ff" stroke="#3f4b5f" stroke-width="3"/><line x1="0" y1="-8" x2="0" y2="8" stroke="#3f4b5f" stroke-width="3"/><path d="M-22 -2 h-6 M22 -2 h6" stroke="#3f4b5f" stroke-width="3"/>';
  case 'gloves':return '<path d="M-10 18 L-10 -4 Q-14 -6 -15 -12 L-9 -11 L-8 -20 Q-5 -23 -3 -20 L-2 -12 L0 -22 Q3 -25 5 -22 L5 -12 L8 -20 Q11 -22 12 -18 L10 0 L10 18Z" fill="#59657a" stroke="#2f3746" stroke-width="2"/>';
- case 'sticker':return '<rect x="-20" y="-16" width="40" height="32" rx="4" fill="#fff" stroke="#8a93a6" stroke-width="2"/>'+[0,1,2].map(r=>[0,1,2].map(c=>`<rect x="${-16+c*11.5}" y="${-12+r*8.5}" width="9" height="6.5" rx="1.5" fill="${stColor(0)}"/>`).join('')).join('');
- case 'plate':{const one=(pi,sc,oy)=>{const p=PLATES[pi];const us=p.poly.map(q=>q[0]),vs=p.poly.map(q=>q[1]);const cu=(Math.max(...us)+Math.min(...us))/2,cv=(Math.max(...vs)+Math.min(...vs))/2;
-  let s=`<polygon points="${p.poly.map(q=>((q[0]-cu)*sc).toFixed(1)+','+((cv-q[1])*sc+oy).toFixed(1)).join(' ')}" fill="#d08a4f" stroke="#9a5524" stroke-width="1.5"/>`;
-  if(S.stuck)p.cells.forEach(c=>{const [u,v]=p.at(c);s+=`<rect x="${((u-cu)*sc-2).toFixed(1)}" y="${((cv-v)*sc+oy-2).toFixed(1)}" width="4" height="4" fill="${stColor(0)}"/>`});return s};
-  return S.plate?one(1,.24,0):one(0,.14,-17)+one(1,.13,8)}
- case 'candle':return '<ellipse cx="0" cy="14" rx="19" ry="4" fill="#0002"/><path d="M-17 0 L17 0 L15 13 L-15 13Z" fill="#c9ced8" stroke="#8a93a6" stroke-width="1.5"/><ellipse cx="0" cy="0" rx="17" ry="4" fill="#fbf7ee" stroke="#c9b48a"/><line x1="0" y1="0" x2="0" y2="-7" stroke="#333" stroke-width="2"/>';
+ case 'film':return '<path d="M-26 4 L-4 4 L-8 12 L-30 12Z M4 -6 L26 -6 L22 2 L0 2Z" fill="#d6dbe3" fill-opacity=".8" stroke="#8a93a6" stroke-width="1.5"/>';
+ case 'cups':return '<path d="M-24 14 L-20 -12 L-6 -12 L-2 14Z" fill="#e9eef5" stroke="#8a93a6" stroke-width="2"/><path d="M2 14 L6 -12 L20 -12 L24 14Z" fill="#e9eef5" stroke="#8a93a6" stroke-width="2"/>';
+ case 'tank':return '<rect x="-24" y="-16" width="48" height="32" rx="2" fill="#e8f3ff" fill-opacity=".6" stroke="#6b8db5" stroke-width="2.5"/>';
+ case 'water':return '<path d="M-10 -20 h12 v6 l6 8 v26 h-24 v-26 l6 -8z" fill="#cfe6ff" stroke="#6b8db5" stroke-width="2"/><rect x="-12" y="0" width="20" height="18" fill="#7fb3ff" opacity=".6"/>';
+ case 'dropper':return '<rect x="-4" y="-24" width="8" height="12" rx="4" fill="#3b2a8a"/><path d="M-3 -12 h6 v26 l-3 8 l-3 -8z" fill="#e9eef5" stroke="#8a93a6" stroke-width="1.5"/><rect x="-2" y="4" width="4" height="9" fill="#3b2a8a" opacity=".8"/>';
+ case 'hotcup':return '<path d="M-14 -12 L14 -12 L11 18 L-11 18Z" fill="#fff" stroke="#8a93a6" stroke-width="2"/><path d="M-13 -4 L13 -4 L11 17 L-11 17Z" fill="#e8452c" opacity=".55"/><path d="M-6 -16 q4 -6 0 -12 M4 -16 q4 -6 0 -12" stroke="#e8452c" stroke-width="2" fill="none"/>';
+ case 'sticker':return '<path d="M-22 16 V-14 H22 V16" fill="none" stroke="#fff" stroke-width="9"/><path d="M-22 16 V-14 H22 V16" fill="none" stroke="#8a93a6" stroke-width="1"/>'+[[-22,10],[-22,-2],[-22,-14],[-8,-14],[8,-14],[22,-14],[22,-2],[22,10]].map(q=>`<rect x="${q[0]-3.5}" y="${q[1]-3.5}" width="7" height="7" rx="1.5" fill="${stColor(0)}"/>`).join('');
+ case 'candle':return tealight(0,14,false,.9);
  case 'lighter':return '<rect x="-24" y="-3" width="30" height="7" rx="2" fill="#9aa3b2"/><rect x="4" y="-8" width="20" height="17" rx="4" fill="#e8452c"/><rect x="10" y="9" width="6" height="9" rx="2" fill="#555"/>';
  case 'snuffer':return '<path d="M-12 6 Q-12 -10 0 -12 Q12 -10 12 6Z" fill="#8c95a5" stroke="#4b5363" stroke-width="2"/><line x1="0" y1="-12" x2="0" y2="-24" stroke="#4b5363" stroke-width="3"/><line x1="0" y1="-24" x2="16" y2="-24" stroke="#4b5363" stroke-width="3"/>'}}
-function itemVisible(k){switch(k){case 'coat':return !S.coat;case 'goggles':return !S.goggles;case 'gloves':return !S.gloves;case 'sticker':return !S.stuck;case 'plate':return !S.clamped;case 'candle':return !S.candle;case 'snuffer':return !S.out;default:return true}}
-function zoneFor(k){const p=PLATES[S.plate],[hu,hv]=p.heat;switch(k){
+function itemVisible(k){return !({coat:S.coat,goggles:S.goggles,gloves:S.gloves,film:S.film,cups:S.cups,tank:S.tank,water:wOk(),dropper:S.ink,hotcup:S.hot,sticker:S.stuck,candle:S.candle,snuffer:S.out}[k])}
+function zoneFor(k){switch(k){
  case 'coat':case 'goggles':case 'gloves':return [585,470,62];
- case 'sticker':return S.clamped?null:[HOME.plate[0],HOME.plate[1],40];
- case 'plate':{const [x,y]=P(14,100,PH);return [x,y,42]}
- case 'candle':{const [x,y]=P(hu,hv,0);return [x,y-16,34]}
- case 'lighter':{const [x,y]=P(hu,hv,22);return [x,y,28]}
- case 'snuffer':{const [x,y]=P(hu,hv,36);return [x,y,30]}}}
-function staticScene(){
- const tb=[P(-160,-10),P(470,-10),P(470,240),P(-160,240)];
- const base=[[-135,55],[-55,55],[-55,135],[-135,135]].map(q=>P(q[0],q[1]));
- const [rx,ry0]=P(-95,95,0),[,ry1]=P(-95,95,175);const [ax,ay]=P(-95,95,PH);
- return `<defs><radialGradient id="glow"><stop offset="0" stop-color="#ff6a3d" stop-opacity=".75"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
- <linearGradient id="cu" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e09a62"/><stop offset="1" stop-color="#b8682c"/></linearGradient></defs>
- <polygon points="${tb.map(q=>q.join(',')).join(' ')}" fill="light-dark(#efe9df,#262931)" style="fill:var(--tbl,#efe9df)"/>
- <ellipse cx="${rx}" cy="${ry0}" rx="58" ry="20" fill="#1f6fbf"/><ellipse cx="${rx}" cy="${ry0-6}" rx="58" ry="20" fill="#3d97e6"/>
- <rect x="${rx-5}" y="${ry1}" width="10" height="${ry0-ry1}" fill="#8c95a5" stroke="#5c6475"/>
- <g id="clampArm"></g>
+ case 'film':return [310,429,70];
+ case 'cups':return [310,418,60];case 'tank':return [310,285,70];case 'water':return [300,182,50];
+ case 'dropper':return [310,TANK.y+TANK.h-22,32];case 'hotcup':return [310,404,34];
+ case 'sticker':return [S.boxX,BOX.top+112,48];case 'candle':return [CANDLE_X,420,34];
+ case 'lighter':return [CANDLE_X,408,26];case 'snuffer':return [CANDLE_X,396,30]}}
+svg.innerHTML=`<defs><filter id="blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2"/></filter>
+ <radialGradient id="warm" cx=".5" cy="1" r=".7"><stop offset="0" stop-color="#e8452c" stop-opacity=".45"/><stop offset="1" stop-color="#e8452c" stop-opacity="0"/></radialGradient>
+ <clipPath id="waterClip"><rect id="wcRect" x="${TANK.x+3}" y="300" width="${TANK.w-6}" height="100"/></clipPath>
+ ${AH('fa','#e8452c')}${AH('fb','#2a7de1')}</defs>
+ <rect x="0" y="430" width="660" height="20" fill="var(--tbl)"/><rect x="0" y="428" width="660" height="3" fill="#d9cfbf"/>
  <rect x="8" y="448" width="512" height="108" rx="14" fill="var(--card)" stroke="var(--line)"/>
- <text x="16" y="466" font-size="12" fill="var(--sub)">실험 도구 — 끌어서 놓아요</text>
- <g id="dyn"></g><g id="arrowsG" pointer-events="none"></g>
- <g id="statusG"></g>
- <g id="arm" style="transition:transform .35s"></g>
- <g id="zonesG"></g><g id="trayG"></g><g id="fxG" pointer-events="none"></g>
- <text id="timer" x="14" y="26" font-size="17" fill="var(--ink)"></text>`}
-svg.innerHTML=staticScene();
-document.documentElement.style.setProperty('--tbl',matchMedia('(prefers-color-scheme: dark)').matches?'#262931':'#efe9df');
-function drawClamp(){const [ax,ay]=P(-95,95,PH),[jx,jy]=P(14,100,PH);const tight=S.clamped;
- $('#clampArm').innerHTML=`<line x1="${ax}" y1="${ay}" x2="${jx-10}" y2="${jy}" stroke="#8c95a5" stroke-width="7" stroke-linecap="round"/><rect x="${ax-9}" y="${ay-9}" width="18" height="18" rx="3" fill="#4b5363"/>
- <rect x="${jx-14}" y="${jy-(tight?12:18)}" width="30" height="7" rx="2" fill="#4b5363"/><rect x="${jx-14}" y="${jy+(tight?6:12)}" width="30" height="7" rx="2" fill="#4b5363"/>`}
-let stEls=[];
-function drawDyn(){const p=PLATES[S.plate],[hu,hv]=p.heat;let s='';
- const [cx,cy]=P(hu,hv,0);
- // 초 (구리판 아래에 먼저 그림)
- if(S.candle){s+=`<g id="sceneCandle"><ellipse cx="${cx}" cy="${cy}" rx="21" ry="5" fill="#0002"/><path d="M${cx-19} ${cy-14} L${cx+19} ${cy-14} L${cx+17} ${cy} L${cx-17} ${cy}Z" fill="#c9ced8" stroke="#8a93a6" stroke-width="1.5"/><ellipse cx="${cx}" cy="${cy-14}" rx="19" ry="4.5" fill="#fbf7ee" stroke="#c9b48a"/><line x1="${cx}" y1="${cy-14}" x2="${cx}" y2="${cy-21}" stroke="#333" stroke-width="2"/>`;
-  if(S.lit)s+=`<path class="flame" d="M${cx} ${cy-60} C${cx+10} ${cy-44} ${cx+9} ${cy-30} ${cx} ${cy-22} C${cx-9} ${cy-30} ${cx-10} ${cy-44} ${cx} ${cy-60}Z" fill="#ffb627"/><path class="flame" d="M${cx} ${cy-46} C${cx+5} ${cy-36} ${cx+4} ${cy-28} ${cx} ${cy-24} C${cx-4} ${cy-28} ${cx-5} ${cy-36} ${cx} ${cy-46}Z" fill="#fff3c4"/>`;
-  if(S.out)s+=`<g transform="translate(${cx},${cy-22})">${itemArt('snuffer')}</g>`;
-  s+='</g>'}
- if(S.clamped){const top=p.poly.map(q=>P(q[0],q[1],PH)),side=top.map(q=>[q[0],q[1]+6]);
-  s+=`<polygon points="${side.map(q=>q.join(',')).join(' ')}" fill="#8a4a1d"/><polygon id="plateTop" points="${top.map(q=>q.join(',')).join(' ')}" fill="url(#cu)" stroke="#9a5524" stroke-width="1.5"/>`;
-  const [gx,gy]=P(hu,hv,PH);s+=`<ellipse id="heatGlow" cx="${gx}" cy="${gy}" rx="40" ry="22" fill="url(#glow)" opacity="0" pointer-events="none"/>`;
-  if(S.stuck)p.cells.forEach((c,i)=>{const [u,v]=p.at(c),z=11;const q=[P(u-z,v-z,PH),P(u+z,v-z,PH),P(u+z,v+z,PH),P(u-z,v+z,PH)];s+=`<polygon class="st" points="${q.map(a=>a.join(',')).join(' ')}" fill="${stColor(0)}" stroke="#9a5524" stroke-width="1" pointer-events="none"/>`});
- }
- $('#dyn').innerHTML=s;stEls=$$('#dyn .st');drawClamp();
+ <text x="16" y="466" font-size="14" fill="var(--sub)">실험 도구 — 끌어서 놓아요</text>
+ <g id="dyn"></g><g id="inkG" filter="url(#blur)" clip-path="url(#waterClip)"><path id="inkP" fill="#3b2a8a" fill-opacity=".38"/></g><g id="fg"></g><g id="arrowsG" pointer-events="none"></g>
+ <g id="statusG"></g><g id="arm" style="transition:transform .35s"></g><g id="zonesG"></g><g id="trayG"></g><g id="fxG" pointer-events="none"></g>
+ <text id="timer" x="14" y="28" font-size="19" fill="var(--ink)"></text>`;
+
+function drawLiquid(){let s='',f='';const T=TANK;
+ // 필름과 받침 컵
+ if(S.film)s+=`<rect x="160" y="427" width="60" height="4" fill="#9aa3b2" opacity=".6"/><rect x="400" y="427" width="60" height="4" fill="#9aa3b2" opacity=".6"/>`;
+ if(S.cups)s+=`<path d="M168 430 L174 372 L206 372 L212 430Z" fill="#e9eef5" stroke="#8a93a6" stroke-width="2"/><path d="M408 430 L414 372 L446 372 L452 430Z" fill="#e9eef5" stroke="#8a93a6" stroke-width="2"/>`;
+ if(S.hot)s+=`<g transform="translate(310,404)">${itemArt('hotcup').replace(/-16 q4 -6 0 -12/g,'-16')}</g>`;
+ if(S.tank){const wt=WATER_TOP();
+  s+=`<rect x="${T.x}" y="${T.y}" width="${T.w}" height="${T.h}" fill="#e8f3ff" fill-opacity=".25"/>`;
+  if(S.water>0){s+=`<rect x="${T.x+3}" y="${wt}" width="${T.w-6}" height="${T.y+T.h-3-wt}" fill="#bcdcff" fill-opacity=".55"/>`;
+   if(S.hot)s+=`<rect id="warmR" x="${T.x+3}" y="${wt}" width="${T.w-6}" height="${T.y+T.h-3-wt}" fill="url(#warm)" opacity="0"/>`;
+   s+=`<path id="surf" d="" fill="none" stroke="#6b8db5" stroke-width="2"/>`}
+  f+=`<rect x="${T.x}" y="${T.y}" width="${T.w}" height="${T.h}" rx="3" fill="none" stroke="#6b8db5" stroke-width="4"/>`;
+  f+=`<rect x="${T.x+8}" y="${T.y+8}" width="6" height="${T.h-30}" rx="3" fill="#fff" opacity=".5"/>`;
+  $('#wcRect').setAttribute('y',wt);$('#wcRect').setAttribute('height',T.y+T.h-3-wt)}
+ if(S.pouring)f+=`<path d="M284 194 Q285 205 286 ${WATER_TOP()}" stroke="#7fb3ff" stroke-width="6" fill="none" opacity=".85"/>`;
+ $('#dyn').innerHTML=s;$('#fg').innerHTML=f}
+function drawGas(){let s='',f='';const bx=S.boxX,L=bx-BOX.w/2,R=bx+BOX.w/2;
+ if(S.candle){s+=`<g id="sceneCandle">${tealight(CANDLE_X,430,S.lit)}`;if(S.out)s+=`<g transform="translate(${CANDLE_X},410)">${itemArt('snuffer')}</g>`;s+='</g>'}
+ f+=`<g class="movable" id="boxG">${boxSVG(L,BOX.top,R,BOX.bot,130,64,4)}<rect x="${L+10}" y="${BOX.top+14}" width="6" height="150" rx="3" fill="#fff" opacity=".5"/>`;
+ if(S.stuck)f+=uStrip(bx,BOX.top+24,BOX.bot-78,102,()=>0,15,'gst',127);
+ f+=`<rect x="${L}" y="${BOX.top}" width="${BOX.w}" height="${BOX.bot-BOX.top-64}" fill="transparent"/></g>`;
+ if(!S.boxIn&&S.lit)f+=`<text x="${(L+R)/2}" y="${BOX.top-10}" text-anchor="middle" font-size="15" fill="var(--sub)">통을 끌어 옮길 수 있어요</text>`;
+ $('#dyn').innerHTML=s;$('#fg').innerHTML=f;
  const sc=$('#sceneCandle');if(sc)sc.addEventListener('pointerdown',candleTouch);
- const pt=$('#plateTop');if(pt)pt.addEventListener('pointerdown',plateTouch);
- updateColors()}
+ $('#boxG').addEventListener('pointerdown',boxDown)}
+function drawDyn(){if(S.exp===0){drawLiquid();$('#inkG').style.display=''}else{drawGas();$('#inkG').style.display='none'}updateFrame()}
 function drawStatus(){const it=[['coat','실험복'],['goggles','보안경'],['gloves','장갑']];
  $('#statusG').innerHTML=it.map(([k,l],i)=>{const x=470+i*62;return `<g transform="translate(${x},14)"><rect width="56" height="46" rx="9" fill="${S[k]?'var(--btnOn)':'var(--card)'}" stroke="${S[k]?'#c87533':'var(--line)'}" stroke-width="1.5"/><g transform="translate(28,19) scale(.6)" opacity="${S[k]?1:.3}">${itemArt(k)}</g><text x="28" y="41" text-anchor="middle" font-size="11" fill="var(--ink)">${S[k]?'✓ ':''}${l}</text></g>`}).join('')}
 let burned=false;
@@ -418,196 +436,254 @@ function drawArm(){const sleeve=S.coat?'#ffffff':'#5b7db8',sStroke=S.coat?'#9aa3
  $('#arm').innerHTML=`<path d="M680 520 L620 470 L600 492 L668 560Z" fill="${sleeve}" stroke="${sStroke}" stroke-width="2"/>${S.coat?'<path d="M604 488 L622 470" stroke="#9aa3b2" stroke-width="5"/>':''}
  <path d="M612 478 Q590 456 572 452 L548 448 Q540 448 541 455 Q542 460 550 460 L566 462 L556 470 Q552 478 560 480 L590 492Z" fill="${hand}" stroke="${hStroke}" stroke-width="2"/>
  <path d="M572 452 L560 436 Q556 430 562 428 Q567 428 570 433 L584 452" fill="${hand}" stroke="${hStroke}" stroke-width="2"/>
- ${burned?'<text x="560" y="420" font-family="Jua" font-size="20" fill="#e8452c">앗, 뜨거워!</text>':''}`}
-function drawTray(){let s='';Object.keys(HOME).forEach(k=>{if(!itemVisible(k))return;const [x,y]=HOME[k];
- s+=`<g class="item" data-k="${k}" style="transform:translate(${x}px,${y}px)"><rect x="-28" y="-30" width="56" height="62" fill="transparent"/>${itemArt(k)}<text y="44" text-anchor="middle" font-size="12" fill="var(--ink)">${k==='plate'?(S.plate?'ㄷ자 구리판':'구리판 2개'):LABEL[k]}</text></g>`});
+ ${burned?'<text x="548" y="420" font-family="Jua" font-size="20" fill="#e8452c">앗, 뜨거워!</text>':''}`}
+function drawTray(){let s='';trayList().forEach(k=>{if(!itemVisible(k))return;const [x,y]=homeOf(k);
+ s+=`<g class="item" data-k="${k}" style="transform:translate(${x}px,${y}px)"><rect x="-28" y="-30" width="56" height="62" fill="transparent"/>${itemArt(k)}${lbl(LABEL[k])}</g>`});
  $('#trayG').innerHTML=s;
- let z='';['gear','sticker','plate','candle','lighter','snuffer'].forEach(n=>{const zz=zoneFor(n==='gear'?'coat':n);if(zz)z+=`<circle class="zone" data-z="${n}" cx="${zz[0]}" cy="${zz[1]}" r="${zz[2]}"/>`});$('#zonesG').innerHTML=z;
- pulseNow()}
+ let z='';trayList().forEach(k=>{if(k==='goggles'||k==='gloves')return;const zz=zoneFor(k);if(zz)z+=`<circle class="zone" data-z="${k==='coat'?'gear':k}" cx="${zz[0]}" cy="${zz[1]}" r="${zz[2]}"/>`});
+ if(S.exp===1)z+=`<rect class="zone" data-z="box" x="${CANDLE_X-BOX.w/2}" y="${BOX.top}" width="${BOX.w}" height="${BOX.bot-BOX.top}" rx="6"/>`;
+ $('#zonesG').innerHTML=z;pulseNow()}
 function drawAll(){drawDyn();drawStatus();drawArm();drawTray();drawChecks();drawRec();labGuide()}
 
-/* 다음 할 일 */
-function nextKey(){if(S.done[S.plate])return S.plate?'finish':'swap';if(!S.coat)return'coat';if(!S.goggles)return'goggles';if(!S.gloves)return'gloves';if(!S.stuck)return'sticker';if(!S.clamped)return'clamp';if(!S.candle)return'candle';if(!S.lit&&!S.out)return'light';if(S.lit&&S.wait)return'record';if(S.lit&&S.ri<REC.length)return'watch';if(S.lit)return'snuff';if(S.cooling)return'cool';return''}
-const GMSG={watch:'붙임딱지의 색깔이 변하는 모습을 관찰해요. 기록할 시간이 되면 알려 줄게요.',record:'딩! 지금 모습을 기록해요. "기록하기"를 눌러요.',cool:'구리판이 식고 있어요. 충분히 식을 때까지 기다려요.',swap:'첫 번째 실험 끝! 이제 ㄷ자 모양 구리판으로 실험해요.',finish:'실험 끝! "결과 정리하러 가기"를 눌러요.'};
-function labGuide(){if(cur!==2)return;const k=nextKey();guide(GMSG[k]||'실험 순서를 읽고, 다음에 할 일을 생각해서 도구를 끌어 보세요.')}
-function pulseNow(){}
-const CHECKS=[[['gear','실험복, 보안경, 장갑을 끌어 손에 놓아 착용해요.'],['sticker','붙임딱지를 구리판 2개의 윗면에 끌어다 붙여요.'],['clamp','긴 구리판을 스탠드의 집게에 끌어다 고정해요.'],['candle','초를 긴 구리판의 한쪽 끝 아래에 놓아요.'],['light','점화기를 초 심지에 대어 불을 붙여요.'],['observe','붙임딱지의 색깔이 변하는 모습을 관찰하고 기록해요.'],['snuff','관찰이 끝나면 불끄개를 촛불에 덮어 불을 꺼요.']],
- [['gear','실험복, 보안경, 장갑을 끌어 손에 놓아 착용해요.'],['sticker','붙임딱지 붙이기 (첫 번째 실험에서 붙였어요)'],['clamp','ㄷ자 모양 구리판을 스탠드의 집게에 끌어다 고정해요.'],['candle','초를 ㄷ자 구리판의 한쪽 끝 아래에 놓아요.'],['light','점화기를 초 심지에 대어 불을 붙여요.'],['observe','붙임딱지의 색깔이 변하는 모습을 관찰하고 기록해요.'],['snuff','관찰이 끝나면 불끄개를 촛불에 덮어 불을 꺼요.']]];
-function isDone(k){return {gear:S.coat&&S.goggles&&S.gloves,sticker:S.stuck,clamp:S.clamped,candle:S.candle,light:S.lit||S.out,observe:S.ri>=REC.length,snuff:S.out}[k]}
-function drawChecks(){$('#checks').innerHTML=CHECKS[S.plate].map(([k,l],i)=>`<li class="chk ${isDone(k)?'done':''}"><span class="no">${i+1}.</span><span>${l}</span><span class="bx">${isDone(k)?'✓':''}</span></li>`).join('');
- const nb=$('#nextPlate');$('#speedRow').style.display=S.ri>=REC.length?'none':'';if(S.ri>=REC.length){nb.style.display='';nb.textContent=S.plate?'결과 정리하러 가기':'ㄷ자 모양 구리판으로 바꾸기'}else nb.style.display='none';
- $('#plateName').textContent=(S.plate?'② ':'① ')+PLATES[S.plate].name+' — 실험 순서'}
-$('#nextPlate').onclick=()=>{if(S.lit){warn('잠깐!','사용한 촛불은 반드시 꺼요. 불끄개를 촛불에 덮어 불을 끈 다음 넘어가요.');return}
- if(!S.done[S.plate]){warn('잠깐!','초가 꺼진 후에도 구리판이 뜨거워요. 구리판이 충분히 식을 때까지 기다려요.');return}
- if(S.plate===0){swapPlate()}else{stepDone[2]=true;drawTabs();go(3)}};
+/* 할 일 */
+function nextKey(){const E=S.exp;if(S.done[E])return E?'finish':'swap';if(!S.coat)return'coat';if(!S.goggles)return'goggles';if(!S.gloves)return'gloves';
+ if(E===0){if(!S.film)return'film';if(!S.cups)return'cups';if(!S.tank)return'tank';if(!wOk()||S.pouring)return S.pouring?'pouring':'water';if(now()<S.calmAt)return'calm';if(!S.ink)return'dropper';if(!S.hot)return'hotcup';return S.wait?'record':'watch'}
+ if(!S.stuck)return'sticker';if(!S.candle)return'candle';if(!S.lit&&!S.out)return'lighter';if(!S.boxIn)return'box';if(S.lit&&S.wait)return'record';if(S.lit&&S.ri<REC[1].length)return'watch';if(S.lit)return'snuffer';if(S.cooling)return'cool';return''}
+const GMSG={coat:'실험복을 끌어서 손에 놓아요.',goggles:'보안경을 끌어서 손에 놓아 써요.',gloves:'장갑을 끌어서 손에 놓아 껴요.',
+ film:'필름 2장을 끌어서 실험대 위에 깔아요.',cups:'컵 2개를 끌어서 필름 위에 뒤집어 놓아 받침대를 만들어요.',tank:'사각 통을 끌어서 받침대 위에 올려요.',water:'',pouring:'물을 붓고 있어요. 손을 떼면 멈춰요.',calm:'물이 흔들리지 않을 때까지 잠깐 기다려요.',dropper:'스포이트를 끌어서 통 바닥 한가운데에 깊숙이 넣고, 잠깐 누르고 있다가 떼요. 잉크는 조금만!',hotcup:'뜨거운 물이 든 컵을 끌어서 잉크 바로 아래(받침대 사이)에 넣어요.',watch:'변화를 지켜봐요. 기록할 시간이 되면 알려 줄게요.',
+ sticker:'접은 붙임딱지를 끌어서 아크릴 통 안에 붙여요. 통 위와 안쪽 벽에 닿지 않게 해요.',candle:'초를 끌어서 오른쪽 빈자리에 놓아요.',lighter:'점화기를 끌어서 초 심지에 대요.',box:'아크릴 통을 끌어서 촛불이 통 한가운데에 오게 옮겨요.',snuffer:'관찰 끝! 불끄개를 끌어서 불을 꺼요.',cool:'통이 식고 있어요. 잠깐 기다려요.',
+ record:'딩! 지금 모습을 기록해요. "기록하기"를 눌러요.',swap:'액체 실험 끝! 이제 기체 실험을 해요.',finish:'실험 끝! "결과 정리하러 가기"를 눌러요.'};
+const KEEP=['pouring','watch','record','swap','finish','cool'];
+function labGuide(){if(cur!==2)return;const k=nextKey();guide(KEEP.includes(k)?GMSG[k]:'실험 순서를 읽고, 다음에 할 일을 생각해서 도구를 끌어 보세요.')}
+function pulseNow(){return;$$('#trayG .item').forEach(g=>g.classList.remove('pulse'));const k=nextKey();const g=$(`#trayG .item[data-k="${k}"]`);if(g)g.classList.add('pulse');const b=$('#boxG');if(b)b.classList.toggle('pulse',k==='box')}
+const CHECKS=[[['gear','실험복, 보안경, 장갑을 끌어 손에 놓아 착용해요.'],['film','필름 2장을 실험대 위에 끌어다 깔아요.'],['cups','컵 2개를 필름 위에 뒤집어 놓아 받침대를 만들어요.'],['tank','사각 통을 받침대 위에 올려요.'],['water','물병을 사각 통 위에 대고 누르고 있는 만큼 물이 부어져요. 3/4 정도까지 부어요.'],['dropper','스포이트를 통 바닥 한가운데에 깊숙이 넣으면, 누르고 있는 만큼 잉크가 나와요. 조금만 넣어요.'],['hotcup','뜨거운 물이 든 컵을 잉크 바로 아래에 밀어 넣어요.'],['observe','잉크가 움직이는 모습을 관찰하고 기록해요.']],
+ [['gear','실험복, 보안경, 장갑을 끌어 손에 놓아 착용해요.'],['sticker','접은 붙임딱지를 아크릴 통 안쪽에 끌어다 붙여요.'],['candle','초를 실험대 오른쪽 빈자리에 놓아요.'],['lighter','점화기를 초 심지에 대어 불을 붙여요.'],['box','아크릴 통을 끌어 촛불이 통 한가운데에 오게 해요.'],['observe','붙임딱지 색깔이 변하는 모습을 관찰하고 기록해요.'],['snuffer','관찰이 끝나면 불끄개를 촛불에 덮어 불을 꺼요.']]];
+function isDone(k){return {gear:S.coat&&S.goggles&&S.gloves,observe:S.exp?S.ri>=REC[1].length:S.done[0],coat:S.coat,goggles:S.goggles,gloves:S.gloves,film:S.film,cups:S.cups,tank:S.tank,water:wOk(),dropper:S.ink,hotcup:S.hot,sticker:S.stuck,candle:S.candle,lighter:S.lit||S.out,box:S.boxIn,snuffer:S.out}[k]}
+function drawChecks(){const nk=nextKey();$('#checks').innerHTML=CHECKS[S.exp].map(([k,l],i)=>`<li class="chk ${isDone(k)?'done':''}"><span class="no">${i+1}.</span><span>${l}</span><span class="bx">${isDone(k)?'✓':''}</span></li>`).join('');
+ const nb=$('#nextExp');if(S.done[S.exp]){nb.style.display='';nb.textContent=S.exp?'결과 정리하러 가기':'기체 실험으로 바꾸기'}else nb.style.display='none';
+ $('#expName').textContent=S.exp?'② 기체에서 열의 이동 — 실험 순서':'① 액체에서 열의 이동 — 실험 순서';
+ $('#safe').innerHTML=S.exp?'<b>안전</b> 불을 다룰 때는 화재 및 화상에 주의합니다. · 사용한 촛불은 반드시 끕니다.<br><b class="tp">도움말</b> 붙임딱지가 아크릴 통 위와 안쪽 벽에 닿지 않게 붙여요. · 실험하는 동안에는 초가 아크릴 통의 한가운데에 오도록 해요.':'<b>안전</b> 잉크가 눈이나 피부에 튀지 않도록 조심합니다. · 뜨거운 물에 화상을 입지 않도록 안전 장갑을 착용합니다.<br><b class="tp">도움말</b> 잉크는 열이 이동하는 모습을 보려고 넣으니 조금만 넣어요. · 컵 아래에 필름을 깔면 뜨거운 물이 든 컵을 쉽게 밀어 넣을 수 있어요.'}
+$('#nextExp').onclick=()=>{if(S.exp===0)swapExp();else{stepDone[2]=1;drawTabs();go(3)}};
 
 /* 동작 */
-const ready=()=>S.coat&&S.goggles;
-function act(k){switch(k){
+function act(k){const gearOk=S.coat&&S.goggles&&S.gloves;switch(k){
  case 'coat':case 'goggles':case 'gloves':S[k]=true;SFX.wear();setTimeout(()=>gearFx(k),0);break;
- case 'sticker':if(!ready()){warn('잠깐!','실험을 시작하기 전에 실험복을 입고 보안경을 써야 해요.');return}S.stuck=true;SFX.stick();setTimeout(SFX.stick,90);setTimeout(SFX.stick,180);break;
- case 'plate':if(!ready()){warn('잠깐!','실험을 시작하기 전에 실험복을 입고 보안경을 써야 해요.');return}if(!S.stuck){warn('잠깐!','먼저 긴 구리판과 ㄷ자 모양 구리판의 윗면에 고온용 열 변색 붙임딱지를 붙여요.');return}S.clamped=true;SFX.click();break;
- case 'candle':if(!S.clamped){warn('잠깐!','먼저 구리판을 스탠드의 집게에 고정해요.');return}S.candle=true;SFX.click();break;
- case 'lighter':if(!S.candle){warn('잠깐!','먼저 초를 구리판의 한쪽 끝 아래에 놓아요.');return}if(S.lit||S.out)break;
-  if(!ready()){warn('잠깐!','불을 다루기 전에 실험복을 입고 보안경을 써요.');return}
-  S.lit=true;S.t=0;S.ri=0;SFX.ignite();break;
- case 'snuffer':if(!S.lit){warn('잠깐!','아직 불이 켜져 있지 않아요.');return}if(S.ri<REC.length){warn('잠깐!','3분 동안 관찰하고 기록을 다 한 뒤에 불을 꺼요.');return}S.lit=false;S.out=true;S.cooling=true;SFX.puff();break}
+ case 'film':if(!S.coat||!S.goggles){warn('잠깐!','실험을 시작하기 전에 실험복을 입고 보안경을 써야 해요.');return}S.film=true;SFX.click();break;
+ case 'cups':if(!S.film){warn('잠깐!','먼저 필름 2장을 깔아요. 필름을 깔면 뜨거운 물이 든 컵을 쉽게 밀어 넣을 수 있어요.');return}S.cups=true;SFX.click();break;
+ case 'tank':if(!S.cups){warn('잠깐!','먼저 컵 2개를 뒤집어 놓아 받침대를 만들어요.');return}S.tank=true;SFX.click();break;
+ case 'water':if(!S.tank){warn('잠깐!','먼저 사각 통을 받침대 위에 올려요.');return}endPour();return;
+ case 'dropper':if(!wOk()){warn('잠깐!','먼저 사각 통에 물을 부어요.');return}
+  if(!S.goggles){warn('잠깐!','잉크가 눈에 튈 수 있어요. 보안경을 쓴 다음 넣어요.');return}
+  if(now()<S.calmAt){inkMistake();return}
+  if(S.drops<1){S.drops=1;SFX.drip()}
+  if(S.drops>=5){tooMuchInk();return}
+  S.ink=true;resetInk(S.drops);break;
+ case 'hotcup':if(!S.ink){warn('잠깐!','먼저 잉크를 통 바닥 한가운데에 넣어요.');return}
+  if(!S.gloves){burnHand('맨손으로 뜨거운 물이 든 컵을 잡으면 데어요. 장갑을 끼고 옮겨요.');return}S.hot=true;S.t=0;S.ri=0;SFX.click();break;
+ case 'sticker':if(!S.coat||!S.goggles){warn('잠깐!','실험을 시작하기 전에 실험복을 입고 보안경을 써야 해요.');return}S.stuck=true;SFX.stick();setTimeout(SFX.stick,90);break;
+ case 'candle':if(!S.stuck){warn('잠깐!','먼저 붙임딱지를 아크릴 통 안에 붙여요.');return}S.candle=true;SFX.click();break;
+ case 'lighter':if(!S.candle){warn('잠깐!','먼저 초를 놓아요.');return}if(S.lit||S.out)break;
+  if(!gearOk){warn('잠깐!','불을 다루기 전에 실험복을 입고 보안경과 장갑을 껴요.');return}S.lit=true;SFX.ignite();break;
+ case 'snuffer':if(!S.lit)break;if(S.ri<REC[1].length){warn('잠깐!','2분 동안 관찰하고 기록을 다 한 뒤에 불을 꺼요.');return}S.lit=false;S.out=true;S.cooling=true;SFX.puff();break}
  drawAll()}
+function inkMistake(){S.ink=true;resetInk();parts.forEach(p=>{p.x=.5+(Math.random()-.5)*.6;p.y=.05+Math.random()*.7});drawAll();
+ setTimeout(()=>{warn('잠깐!','물이 흔들릴 때 잉크를 넣으면 잉크가 마구 퍼져서 열의 이동을 볼 수 없어요. 물이 잔잔해진 다음 넣어요.');S.ink=false;parts=[];S.calmAt=now()+2;drawAll();setTimeout(()=>{drawChecks();labGuide();pulseNow()},2100)},700)}
+function tooMuchInk(){resetInk(6);drawAll();
+ setTimeout(()=>{warn('잠깐!','잉크를 너무 많이 넣었어요. 잉크가 진하게 퍼져서 물이 움직이는 모습을 보기 어려워요. 잉크는 조금만 넣어요. 물을 새로 담았다고 생각하고 다시 해요.');S.ink=false;S.drops=0;parts=[];drawAll()},900)}
+let tipT=0;function tip(h,ms){clearTimeout(tipT);const t=$('#bigTip');t.innerHTML=h;t.classList.add('show');if(ms)tipT=setTimeout(()=>t.classList.remove('show'),ms)}
+function tipHide(ms){clearTimeout(tipT);tipT=setTimeout(()=>$('#bigTip').classList.remove('show'),ms||0)}
+const TIPS={water:'물병을 사각 통 위에 대고 누르고 있으면<br>누르는 만큼 물이 부어져요.<small>손을 떼면 멈춰요</small>',dropper:'스포이트를 통 바닥 한가운데에 넣고<br>누르고 있는 만큼 잉크가 나와요.<small>손을 떼면 멈춰요</small>'};
+let pourRaf=0,pourSnd=0;
+function startPour(){if(S.pouring||!S.tank||wOk()&&S.water>.9)return;S.pouring=true;let t0=now();SFX.pour();pourSnd=setInterval(()=>SFX.pour(),1500);
+ const tick=()=>{if(!S.pouring)return;const t=now(),dt=t-t0;t0=t;S.water=Math.min(1,S.water+dt*.17);drawLiquid();tip('물을 붓고 있어요<small>손을 떼면 멈춰요</small>');
+  if(S.water>=.96){spill();return}pourRaf=requestAnimationFrame(tick)};pourRaf=requestAnimationFrame(tick)}
+function stopPour(){if(!S.pouring)return;S.pouring=false;cancelAnimationFrame(pourRaf);clearInterval(pourSnd);if(S.water>0)S.calmAt=now()+3.2;drawLiquid()}
+function spill(){stopPour();if(drag&&drag.k==='water'){backHome(drag);$$('.zone').forEach(z=>z.classList.remove('show','near'));drag=null}tipHide();S.water=0;
+ warn('넘쳤어요!','물을 너무 많이 부어서 사각 통 밖으로 넘쳤어요. 물은 3/4 정도만 부어요. 물을 버리고 다시 부어요.');drawAll()}
+function endPour(){stopPour();
+ if(S.water>.88){S.water=.76;S.calmAt=now()+3.2;warn('잠깐!','물이 너무 많아요. 넘치지 않게 3/4 정도까지만 부어요. 물을 조금 덜어 냈어요.')}
+ else if(S.water>0&&!wOk())tip('물이 아직 적어요.<small>3/4 정도까지 더 부어요</small>',2600);else tipHide(900);
+ drawAll();setTimeout(()=>{drawChecks();labGuide()},3300)}
+function stopDrip(){if(drag&&drag.dripT){clearInterval(drag.dripT);drag.dripT=null}}
+function startDrip(){if(drag.dripT||!wOk()||!S.goggles||now()<S.calmAt)return;S.drops=0;
+ const tick=()=>{S.drops++;SFX.drip();resetInk(Math.min(S.drops,6));updateFrame();tip(`잉크 ${S.drops}방울<small>손을 떼면 멈춰요</small>`)};
+ drag.dripT=setInterval(tick,550);setTimeout(()=>{if(drag&&drag.dripT&&S.drops===0)tick()},120)}
 const NS='http://www.w3.org/2000/svg';
 function fxEl(html){const g=document.createElementNS(NS,'g');g.innerHTML=html;$('#fxG').appendChild(g);return g}
 function gearFx(k){const i=['coat','goggles','gloves'].indexOf(k),bx=470+i*62+28,by=33,hx=575,hy=455;const NAME={coat:'실험복 입기 완료!',goggles:'보안경 쓰기 완료!',gloves:'장갑 끼기 완료!'}[k];
- const badge=$$('#statusG > g')[i];if(RM)return;
+ const badge=$$('#statusG > g')[i];
+ if(RM){return}
+ // 반짝이는 원과 별
  const burst=fxEl(`<circle cx="${hx}" cy="${hy}" r="10" fill="none" stroke="#ffb347" stroke-width="5"/><circle cx="${hx}" cy="${hy}" r="10" fill="none" stroke="#c87533" stroke-width="2"/>`);
  burst.children[0].animate([{r:10,opacity:1},{r:70,opacity:0}],{duration:650,easing:'ease-out',fill:'forwards'});burst.children[1].animate([{r:10,opacity:1},{r:95,opacity:0}],{duration:800,delay:80,easing:'ease-out',fill:'both'}).onfinish=()=>burst.remove();
  for(let j=0;j<10;j++){const a=j/10*6.283,st=fxEl(`<path d="M0 -8 L2.2 -2.2 L8 0 L2.2 2.2 L0 8 L-2.2 2.2 L-8 0 L-2.2 -2.2Z" fill="${j%2?'#ffd166':'#ffffff'}" stroke="#e0a030" stroke-width="1"/>`);
   st.animate([{transform:`translate(${hx}px,${hy}px) scale(.3) rotate(0deg)`,opacity:1},{transform:`translate(${hx+Math.cos(a)*80}px,${hy+Math.sin(a)*80}px) scale(1.1) rotate(180deg)`,opacity:0}],{duration:750+j*20,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'}).onfinish=()=>st.remove()}
+ // 도구가 날아가 배지에 쏙
  const fly=fxEl(`<g>${itemArt(k)}</g>`);
  fly.animate([{transform:`translate(${hx}px,${hy}px) scale(1)`},{transform:`translate(${hx-10}px,${hy-70}px) scale(1.9)`,offset:.4},{transform:`translate(${bx}px,${by}px) scale(.6)`}],{duration:850,easing:'cubic-bezier(.35,.6,.25,1)',fill:'forwards'}).onfinish=()=>{fly.remove();
   if(badge){const x=470+i*62;badge.animate([{transform:`translate(${x}px,14px) scale(1)`},{transform:`translate(${x-8}px,7px) scale(1.3)`},{transform:`translate(${x}px,14px) scale(1)`}],{duration:420,easing:'ease-out'})}
   const ring=fxEl(`<rect x="${bx-28}" y="14" width="56" height="46" rx="9" fill="none" stroke="#ffb347" stroke-width="4"/>`);ring.animate([{opacity:1},{opacity:0}],{duration:700}).onfinish=()=>ring.remove()};
+ // 글자
  const tx=fxEl(`<text x="${hx-20}" y="${hy-90}" text-anchor="middle" font-family="Jua" font-size="26" fill="#c87533" stroke="#fff" stroke-width="5" paint-order="stroke">${NAME}</text>`);
  tx.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'translateY(0)',offset:.2},{opacity:1,offset:.75},{opacity:0,transform:'translateY(-16px)'}],{duration:1500,fill:'forwards'}).onfinish=()=>tx.remove();
+ // 도구별 효과
  if(k==='goggles'){const gg=fxEl(`<rect x="0" y="0" width="660" height="560" fill="#8fc3ff" opacity=".25"/><g fill="none" stroke="#3f4b5f" stroke-width="10"><rect x="70" y="120" width="240" height="190" rx="95"/><rect x="350" y="120" width="240" height="190" rx="95"/><path d="M310 200 h40"/></g><text x="330" y="370" text-anchor="middle" font-family="Jua" font-size="30" fill="#2a5da8" stroke="#fff" stroke-width="6" paint-order="stroke">눈을 보호해요!</text>`);
   gg.animate([{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.7},{opacity:0}],{duration:1300,fill:'forwards'}).onfinish=()=>gg.remove()}
  if(k==='coat'){const sw=fxEl(`<path d="M680 520 L620 470 L600 492 L668 560Z" fill="#fff"/>`);sw.animate([{opacity:0},{opacity:.95},{opacity:0}],{duration:700}).onfinish=()=>sw.remove();
   const sh=fxEl(`<line x1="600" y1="470" x2="680" y2="560" stroke="#ffffff" stroke-width="10" opacity=".9"/>`);sh.animate([{transform:'translateX(-30px)',opacity:0},{opacity:1,offset:.3},{transform:'translateX(40px)',opacity:0}],{duration:700,delay:150,fill:'both'}).onfinish=()=>sh.remove()}
  if(k==='gloves'){for(const [x,y,d] of [[548,452,0],[562,430,120],[590,486,240]]){const gl=fxEl(`<path d="M${x} ${y-9} L${x+2.5} ${y-2.5} L${x+9} ${y} L${x+2.5} ${y+2.5} L${x} ${y+9} L${x-2.5} ${y+2.5} L${x-9} ${y} L${x-2.5} ${y-2.5}Z" fill="#fff"/>`);
-  gl.animate([{opacity:0,transform:'scale(.6)'},{opacity:1},{opacity:0}],{duration:600,delay:300+d,fill:'both'}).onfinish=()=>gl.remove()}}}
-function warn(t,m,btn){SFX.no();$('#toastT').textContent=t;$('#toastP').textContent=m;$('#toastOk').textContent=btn||'다시 해요';$('#toast').classList.add('show');drawTray()}
+  gl.animate([{opacity:0,transform:'scale(.6)'},{opacity:1},{opacity:0}],{duration:600,delay:300+d,fill:'both'}).onfinish=()=>gl.remove()}}
+}
+function warn(t,m){SFX.no();$('#toastT').textContent=t;$('#toastP').textContent=m;$('#toast').classList.add('show');drawTray()}
 $('#toastOk').onclick=()=>{$('#toast').classList.remove('show');SFX.click()};
-function candleTouch(e){e.stopPropagation();if(S.lit)warn('잠깐!','불을 다룰 때는 화재 및 화상에 주의해요. 불 붙은 초는 옮기지 않아요.')}
-function plateTouch(e){e.stopPropagation();const pt=svgPt(e);const p=PLATES[S.plate];
- let best=0,bd=1e9;for(let s=0;s<=p.L;s+=8){const [u,v]=p.at(s),[x,y]=P(u,v,PH),d=(x-pt[0])**2+(y-pt[1])**2;if(d<bd){bd=d;best=s}}
- const T=Tat(S.sim,best);const arm=$('#arm');const dx=pt[0]-544,dy=pt[1]-452;arm.style.transform=`translate(${dx}px,${dy}px)`;
- setTimeout(()=>{if(T>42){if(!S.gloves){burned=true;SFX.hot();drawArm();warn('앗, 뜨거워!','뜨거운 구리판을 맨손으로 절대 만지지 않아요. 맨손으로 만지면 화상을 입어요. 장갑을 끼고, 가열한 구리판은 만지지 않아요.')}else if(S.out)warn('잠깐!','초가 꺼진 후에도 구리판이 뜨거워요. 구리판이 충분히 식으면 선생님의 안내에 따라 정리해요.');else warn('잠깐!','장갑을 껴도 가열 중인 구리판은 만지지 않아요. 눈으로만 관찰해요.')}
-  else if(S.lit)warn('잠깐!','가열 중인 구리판은 만지지 않아요. 곧 뜨거워져요. 눈으로만 관찰해요.');
-  setTimeout(()=>{arm.style.transform='';setTimeout(()=>{burned=false;drawArm()},1500)},350)},RM?0:380)}
-function swapPlate(){Object.assign(S,{plate:1,stuck:true,clamped:false,candle:false,lit:false,out:false,cooling:false,t:0,ri:0,wait:false});S.sim=newSim(1);SFX.click();drawAll()}
-let resetArm=0;
-$('#resetBtn').onclick=()=>{const b=$('#resetBtn');if(!resetArm){resetArm=setTimeout(()=>{resetArm=0;b.textContent='↺ 이 실험 처음으로';b.classList.remove('on')},3000);b.textContent='한 번 더 누르면 처음으로';b.classList.add('on');SFX.click();return}
- clearTimeout(resetArm);resetArm=0;b.textContent='↺ 이 실험 처음으로';b.classList.remove('on');resetExp()};
-function resetExp(){const E=S.plate;Object.assign(S,{coat:false,goggles:false,gloves:false,stuck:E===1,clamped:false,candle:false,lit:false,out:false,cooling:false,t:0,ri:0,wait:false,busy:false});
- S.done[E]=false;S.rec[E]=[];S.sim=newSim(E);burned=false;$('#recBtn').classList.remove('show');$('#toast').classList.remove('show');paused=false;$('#pauseBtn').textContent='멈춤';$('#pauseBtn').classList.remove('on');stepDone[2]=false;drawTabs();SFX.puff();drawAll()}
+function burnHand(msg){burned=true;SFX.hot();drawArm();drawTray();warn('앗, 뜨거워!',msg);setTimeout(()=>{burned=false;drawArm()},1800)}
+function candleTouch(e){e.stopPropagation();if(S.lit)warn('잠깐!','불 붙은 초는 옮기지 않아요. 통을 움직여서 촛불을 가운데에 맞춰요.')}
+function swapExp(){S.exp=1;S.t=0;S.ri=0;S.wait=false;parts=[];gas=newGas();SFX.click();drawAll()}
 
 /* 끌기 */
 function svgPt(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return [q.x,q.y]}
 let drag=null;
-svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.item');if(!g||S.busy)return;e.preventDefault();const k=g.dataset.k;
- drag={g,k,id:e.pointerId};g.setPointerCapture(e.pointerId);g.style.transition='none';SFX.click();
- const zn=k==='coat'||k==='goggles'||k==='gloves'?'gear':k;drag.z=$(`.zone[data-z="${zn}"]`);moveDrag(e)});
-function moveDrag(e){if(!drag)return;const [x,y]=svgPt(e);const zz=zoneFor(drag.k);let tx=x,ty=y;drag.near=false;drag.px=x;drag.py=y;
- if(zz){const d=Math.hypot(x-zz[0],y-zz[1]);if(d<zz[2]+18){tx=zz[0];ty=zz[1];drag.near=true}}
- if(drag.z){drag.z.classList.toggle('near',drag.near);drag.z.classList.toggle('show',drag.near)}drag.g.style.transform=`translate(${tx}px,${ty}px)`}
+svg.addEventListener('pointerdown',e=>{const g=e.target.closest('.item');if(!g||S.busy||S.pouring)return;e.preventDefault();const k=g.dataset.k;
+ drag={g,k};g.setPointerCapture(e.pointerId);if(TIPS[k])tip(TIPS[k]);g.style.transition='none';g.classList.remove('pulse');SFX.click();
+ const z=$(`.zone[data-z="${['coat','goggles','gloves'].includes(k)?'gear':k}"]`);drag.z=z;moveDrag(e)});
+function moveDrag(e){if(!drag)return;const [x,y]=svgPt(e);
+ if(drag.box){let nx=Math.max(BOX.w/2+4,Math.min(660-BOX.w/2-4,drag.bx+(x-drag.x0)));drag.near=Math.abs(nx-CANDLE_X)<28;if(drag.near)nx=CANDLE_X;S.boxX=nx;if(drag.z){drag.z.classList.toggle('near',drag.near);drag.z.classList.toggle('show',drag.near)}
+  const gb=$('#boxG');gb.setAttribute('transform',`translate(${nx-drag.bx},0)`);return}
+ const zz=zoneFor(drag.k);let tx=x,ty=y;drag.near=false;if(zz&&Math.hypot(x-zz[0],y-zz[1])<zz[2]+18){tx=zz[0];ty=zz[1];drag.near=true}
+ if(drag.z){drag.z.classList.toggle('near',drag.near);drag.z.classList.toggle('show',drag.near)}drag.g.style.transform=`translate(${tx}px,${ty}px)`+(drag.k==='water'&&drag.near&&S.tank?' rotate(-115deg)':'');
+ if(drag.k==='water'){if(drag.near)startPour();else if(S.pouring){stopPour();tip(TIPS.water)}}drag.px=x;drag.py=y;
+ if(drag.k==='dropper'){if(drag.near)startDrip();else{stopDrip();if(!S.ink&&S.drops){S.drops=0;parts=[];updateFrame()}}}}
 svg.addEventListener('pointermove',moveDrag);
-const WRONG={coat:'착용하는 도구는 손에 가져다 놓아요.',goggles:'착용하는 도구는 손에 가져다 놓아요.',gloves:'착용하는 도구는 손에 가져다 놓아요.',
- sticker:'붙임딱지는 도구 칸에 있는 구리판 2개의 윗면에 붙여요.',plate:'구리판은 스탠드의 집게에 끼워 고정해요.',candle:'초는 구리판의 한쪽 끝 바로 아래에 놓아요.',
- lighter:'점화기는 초 심지에 대어요. 불을 다룰 때는 화재에 주의해요.',snuffer:'불끄개는 촛불 위에 덮어요.'};
-function backHome(d){d.g.style.transition='transform .3s';const [x,y]=HOME[d.k];d.g.style.transform=`translate(${x}px,${y}px)`}
 function endDrag(){if(!drag)return;const d=drag;drag=null;$$('.zone').forEach(z=>z.classList.remove('show','near'));
- if(d.near){act(d.k);return}
- backHome(d);
- if(d.py!=null&&(d.py<445||(d.k==='sticker'&&Math.abs(d.px-HOME[d.k][0])>30))){const M=WRONG[d.k];if(M)warn('여기가 아니에요!',M)}}
+ if(d.box){if(d.near){if(!S.lit){S.boxX=d.bx;warn('잠깐!','통 안에 있는 초에는 불을 붙이기 어려워요. 먼저 촛불을 켠 다음 통을 옮겨요.');drawAll();return}if(!S.stuck){S.boxX=d.bx;warn('잠깐!','먼저 붙임딱지를 아크릴 통 안에 붙여요.');drawAll();return}S.boxIn=true;S.t=0;S.ri=0;SFX.click()}
+  else{if(S.boxIn)S.boxIn=false;if(Math.abs(S.boxX-d.bx)>20&&S.lit){S.boxX=d.bx;warn('잠깐!','촛불이 아크릴 통의 한가운데에 오도록 옮겨요.')}}drawAll();return}
+ if(d.dripT){clearInterval(d.dripT);d.dripT=null}
+ if(d.k==='water'&&!d.near&&S.pouring)stopPour();if(TIPS[d.k]&&!(d.k==='water'&&d.near))tipHide(d.k==='dropper'&&d.near?1200:300);
+ if(!d.near&&d.k==='dropper'&&wOk()&&d.px>TANK.x&&d.px<TANK.x+TANK.w&&d.py>WATER_TOP()-10&&d.py<TANK.y+TANK.h){backHome(d);warn('잠깐!','스포이트를 사각 통 바닥 한가운데에 깊숙이 넣고 잉크를 넣어요. 물 위쪽에 넣으면 열이 이동하는 모습을 보기 어려워요.');return}
+ if(!d.near&&d.k==='sticker'){const L=S.boxX-BOX.w/2,R=S.boxX+BOX.w/2;if(d.px>L-10&&d.px<R+10&&d.py>BOX.top-25&&d.py<BOX.bot){backHome(d);
+  if(d.py<BOX.top+62)warn('잠깐!','붙임딱지가 아크릴 통 위에 닿으면 안 돼요. 통 위쪽에 공간을 남겨 두고 붙여요.');else warn('잠깐!','붙임딱지가 아크릴 통의 안쪽 벽에 닿지 않도록 가운데에 붙여요.');return}}
+ if(!d.near&&d.py!=null&&d.py<445){const M=WRONG[d.k];if(M){backHome(d);warn('여기가 아니에요!',M);return}}
+ if(d.near)act(d.k);else{d.g.style.transition='transform .3s';const [x,y]=homeOf(d.k);d.g.style.transform=`translate(${x}px,${y}px)`;setTimeout(pulseNow,320)}}
+const WRONG={coat:'착용하는 도구는 손에 가져다 놓아요.',goggles:'착용하는 도구는 손에 가져다 놓아요.',gloves:'착용하는 도구는 손에 가져다 놓아요.',
+ film:'필름은 실험대 위, 받침대를 만들 자리에 깔아요.',cups:'컵은 필름 위에 뒤집어 놓아 받침대를 만들어요.',tank:'사각 통은 받침대 위에 올려요.',water:'물병은 사각 통 위에 대고 부어요.',
+ dropper:'스포이트는 사각 통 바닥 한가운데에 넣어요.',hotcup:'뜨거운 물이 든 컵은 잉크 바로 아래, 받침대 사이에 넣어요.',sticker:'붙임딱지는 아크릴 통 안쪽에 붙여요.',
+ candle:'초는 실험대 오른쪽 빈자리에 놓아요.',lighter:'점화기는 초 심지에 대어요.',snuffer:'불끄개는 촛불 위에 덮어요.'};
+function backHome(d){d.g.style.transition='transform .3s';const [x,y]=homeOf(d.k);d.g.style.transform=`translate(${x}px,${y}px)`}
 svg.addEventListener('pointerup',endDrag);svg.addEventListener('pointercancel',endDrag);
+function boxDown(e){if(S.busy||S.boxIn&&S.lit){if(S.boxIn&&S.lit){e.stopPropagation();touchBox(e)}return}e.stopPropagation();e.preventDefault();const [x]=svgPt(e);
+ drag={box:true,x0:x,bx:S.boxX,z:$('.zone[data-z="box"]')};svg.setPointerCapture(e.pointerId)}
+function touchBox(e){const [x,y]=svgPt(e);const arm=$('#arm');arm.style.transform=`translate(${x-544}px,${y-452}px)`;const hotTop=y<BOX.top+80&&Math.max(...gas.T)>60;
+ setTimeout(()=>{if(hotTop&&!S.gloves)burnHand('촛불 위 통 윗부분은 뜨거워요. 가열 중에는 만지지 않아요.');else if(hotTop)warn('잠깐!','장갑을 껴도 가열 중인 통 윗부분은 만지지 않아요.');else warn('잠깐!','실험 중에는 통을 움직이지 않고 눈으로 관찰해요.');setTimeout(()=>arm.style.transform='',350)},RM?0:380)}
 
 /* 기록 */
-$('#recBtn').onclick=()=>{if(!S.wait)return;const p=PLATES[S.plate];const cols=p.cells.map((c,i)=>cellF(i));
- S.rec[S.plate].push({t:REC[S.ri],n:cols.filter(f=>f>=.5).length,cols});S.ri++;S.wait=false;SFX.click();$('#recBtn').classList.remove('show');drawAll()};
-function recHTML(){const fmt=fmtT;
- let h=`<tr><th>시간</th>${REC.map(t=>`<th>${fmt(t)}</th>`).join('')}</tr>`;
- [0,1].forEach(pi=>{h+=`<tr><td class="nm">${pi?'ㄷ자':'긴'} 구리판</td>`;REC.forEach((t,j)=>{const r=S.rec[pi][j];if(!r){h+='<td></td>';return}
-  const n=r.cols.length,w=100/n;h+=`<td><b>${r.n}</b>칸<svg viewBox="0 0 100 8" preserveAspectRatio="none"><rect width="100" height="8" fill="#c87533"/>${r.cols.map((f,i)=>`<rect x="${i*w}" y="0" width="${w-1}" height="8" fill="${stColor(f)}"/>`).join('')}</svg></td>`});h+='</tr>'});
- return h}
-function drawRec(){$('#recTable').innerHTML=recHTML();$('#recTable2').innerHTML=recHTML()}
+$('#recBtn').onclick=()=>{if(!S.wait)return;const E=S.exp;
+ if(E===0){const snap=[];for(let i=0;i<parts.length;i+=3)snap.push([+parts[i].x.toFixed(3),+parts[i].y.toFixed(3),S.t>=parts[i].rel?1:0]);S.rec[0].push({t:REC[0][S.ri],snap})}
+ else{const cols=GCELL.map((c,i)=>gF(i));S.rec[1].push({t:REC[1][S.ri],n:cols.filter(f=>f>=.5).length,cols})}
+ S.ri++;S.wait=false;SFX.click();$('#recBtn').classList.remove('show');if(E===0&&S.ri>=REC[0].length){S.done[0]=true;SFX.ok()}drawAll()};
+function miniTank(snap){return `<svg viewBox="0 0 60 34"><rect x="1" y="1" width="58" height="32" rx="2" fill="#dceeff" stroke="#6b8db5"/>${snap.map(p=>`<circle cx="${(2+p[0]*56).toFixed(1)}" cy="${(32-p[1]*30).toFixed(1)}" r="1.3" fill="#3b2a8a" opacity=".55"/>`).join('')}</svg>`}
+function tableA(){let h=`<tr><th>시간</th>${REC[0].map(t=>`<th>${fmtT(t)}</th>`).join('')}</tr><tr><td class="nm">잉크 모습</td>`;REC[0].forEach((t,j)=>{const r=S.rec[0][j];h+=`<td>${r?miniTank(r.snap):''}</td>`});return h+'</tr>'}
+function tableB(){let h=`<tr><th>시간</th>${REC[1].map(t=>`<th>${fmtT(t)}</th>`).join('')}</tr><tr><td class="nm">변한 붙임딱지</td>`;REC[1].forEach((t,j)=>{const r=S.rec[1][j];if(!r){h+='<td></td>';return}const w=100/r.cols.length;h+=`<td><b>${r.n}</b>칸<svg viewBox="0 0 100 8" preserveAspectRatio="none" style="height:8px">${r.cols.map((f,i)=>`<rect x="${i*w}" width="${w-1}" height="8" fill="${stColor(f)}"/>`).join('')}</svg></td>`});return h+'</tr>'}
+function drawRec(){$('#recTable').innerHTML=S.exp?tableB():tableA();$('#recA').innerHTML=tableA();$('#recB').innerHTML=tableB()}
 
-/* 속도·화살표 */
 $('#speeds').innerHTML=SPEEDS.map(s=>`<button class="chip ${s===speed?'on':''}" data-s="${s}">${s}초</button>`).join('');
 $('#speeds').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;speed=+b.dataset.s;$$('#speeds .chip').forEach(c=>c.classList.toggle('on',c===b));SFX.click()});
 $('#pauseBtn').onclick=()=>{paused=!paused;$('#pauseBtn').textContent=paused?'계속':'멈춤';$('#pauseBtn').classList.toggle('on',paused);SFX.click()};
-$('#arrowBtn').onclick=()=>{showArrows=!showArrows;$('#arrowBtn').classList.toggle('on',showArrows);SFX.click();updateColors()};
+let resetArm=0;
+$('#resetBtn').onclick=()=>{const b=$('#resetBtn');if(!resetArm){resetArm=setTimeout(()=>{resetArm=0;b.textContent='↺ 이 실험 처음으로';b.classList.remove('on')},3000);b.textContent='한 번 더 누르면 처음으로';b.classList.add('on');SFX.click();return}
+ clearTimeout(resetArm);resetArm=0;b.textContent='↺ 이 실험 처음으로';b.classList.remove('on');resetExp()};
+function resetExp(){const E=S.exp;stopPour();tipHide();Object.assign(S,{coat:false,goggles:false,gloves:false,film:false,drops:0,cups:false,tank:false,water:0,pouring:false,calmAt:0,ink:false,hot:false,
+ stuck:false,candle:false,lit:false,boxX:160,boxIn:false,out:false,cooling:false,t:0,ri:0,wait:false,busy:false});S.done[E]=false;S.rec[E]=[];parts=[];gas=newGas();inkJ=Math.random();burned=false;
+ $('#recBtn').classList.remove('show');$('#toast').classList.remove('show');paused=false;$('#pauseBtn').textContent='멈춤';$('#pauseBtn').classList.remove('on');if(E===0){stepDone[2]=0;drawTabs()}SFX.puff();drawAll()}
+$('#arrowBtn').onclick=()=>{showArrows=!showArrows;$('#arrowBtn').classList.toggle('on',showArrows);SFX.click();updateFrame()};
 
-function updateColors(){const p=PLATES[S.plate];
- stEls.forEach((el,i)=>el.setAttribute('fill',stColor(cellF(i))));
- const g=$('#heatGlow');if(g)g.setAttribute('opacity',Math.min(1,(Tat(S.sim,4)-20)/120).toFixed(2));
- let a='';if(showArrows&&S.clamped){for(let s=10;s<p.L-20;s+=30){const d=Tat(S.sim,s)-Tat(S.sim,s+20);if(d<1.5)continue;const [u1,v1]=p.at(s),[u2,v2]=p.at(s+16);const [x1,y1]=P(u1,v1,PH),[x2,y2]=P(u2,v2,PH);const ang=Math.atan2(y2-y1,x2-x1)*180/Math.PI;const op=Math.min(1,d/25);
-  a+=`<g transform="translate(${(x1+x2)/2},${(y1+y2)/2-14}) rotate(${ang})" opacity="${op.toFixed(2)}"><path d="M-9 -6 L3 0 L-9 6" fill="none" stroke="#e8452c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`}}
- $('#arrowsG').innerHTML=a;
- const m=Math.floor(S.t/60),sec=Math.floor(S.t%60);$('#timer').textContent=S.lit||S.out?`가열 시간 ${m}:${String(sec).padStart(2,'0')}`:'';}
+/* 프레임 그리기 */
+function updateFrame(){const E=S.exp;let a='';
+ if(E===0){const T=TANK,wt=WATER_TOP(),H=T.y+T.h-3-wt;
+  let d='';for(const p of parts){const x=T.x+3+p.x*(T.w-6),y=T.y+T.h-3-p.y*H;d+=`M${x.toFixed(1)} ${y.toFixed(1)}m-3.4 0a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0`}$('#inkP').setAttribute('d',d);
+  const sf=$('#surf');if(sf){const amp=Math.max(0,S.calmAt-now())*1.6+(S.pouring?3:0);let p=`M${T.x+3} ${wt}`;for(let x=0;x<=T.w-6;x+=10)p+=`L${T.x+3+x} ${(wt+Math.sin(x/18+now()*9)*amp).toFixed(1)}`;sf.setAttribute('d',p)}
+  const wr=$('#warmR');if(wr)wr.setAttribute('opacity',Math.min(1,S.t/8).toFixed(2));
+  if(showArrows&&wOk()){const cx=310,yb=T.y+T.h-14,yt=wt+14;a+=`<path class="anim-arrow" d="M${cx} ${yb} V${yt+10} Q${cx} ${yt} ${cx-20} ${yt} H${T.x+40} Q${T.x+18} ${yt} ${T.x+18} ${yt+22} V${yb-10}" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#fa)"/><path class="anim-arrow" d="M${cx} ${yb} V${yt+10} Q${cx} ${yt} ${cx+20} ${yt} H${T.x+T.w-40} Q${T.x+T.w-18} ${yt} ${T.x+T.w-18} ${yt+22} V${yb-10}" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#fa)"/><path d="M${T.x+30} ${yb} H${cx-26}" stroke="#2a7de1" stroke-width="3" marker-end="url(#fb)" class="anim-arrow"/><path d="M${T.x+T.w-30} ${yb} H${cx+26}" stroke="#2a7de1" stroke-width="3" marker-end="url(#fb)" class="anim-arrow"/>`}
+  $('#timer').textContent=S.hot?`뜨거운 물을 넣은 뒤 ${Math.floor(S.t/60)}:${String(Math.floor(S.t%60)).padStart(2,'0')}`:''}
+ else{$$('.gst').forEach((el,i)=>el.setAttribute('fill',stColor(gF(i))));
+  if(showArrows&&S.lit){const L=S.boxX-BOX.w/2,R=S.boxX+BOX.w/2,cx=CANDLE_X,yt=BOX.top+50;if(S.boxIn)a+=`<path class="anim-arrow" d="M${cx-6} 372 V${yt+30} Q${cx-6} ${yt} ${cx-36} ${yt+6} Q${cx-74} ${yt+16} ${cx-74} ${yt+60} V320" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#fa)"/><path class="anim-arrow" d="M${cx+6} 372 V${yt+30} Q${cx+6} ${yt} ${cx+36} ${yt+6} Q${cx+74} ${yt+16} ${cx+74} ${yt+60} V320" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#fa)"/><path d="M${cx-110} 420 H${cx-30}" stroke="#2a7de1" stroke-width="3" marker-end="url(#fb)" class="anim-arrow"/><path d="M${cx+110} 420 H${cx+30}" stroke="#2a7de1" stroke-width="3" marker-end="url(#fb)" class="anim-arrow"/>`;
+   else a+=`<path class="anim-arrow" d="M${cx} 374 V220" stroke="#e8452c" stroke-width="4" marker-end="url(#fa)"/>`}
+  $('#timer').textContent=S.boxIn?`통을 옮긴 뒤 ${Math.floor(S.t/60)}:${String(Math.floor(S.t%60)).padStart(2,'0')}`:''}
+ $('#arrowsG').innerHTML=a}
 
-/* 시뮬레이션 루프 */
+/* 루프 */
 let last=performance.now();
-function loop(now){const rd=Math.min(.1,(now-last)/1000);last=now;
- if(S.lit&&!S.wait&&!paused){let sd=rd*60/speed;const target=REC[S.ri];if(S.t+sd>=target){sd=target-S.t}
-  let rem=sd;while(rem>1e-9){const h=Math.min(.02,rem);step(S.sim,h,true,.002);rem-=h}S.t+=sd;
-  if(S.t>=target-1e-6&&S.ri<REC.length){S.t=target;S.wait=true;SFX.ding();$('#recBtn').textContent=`기록하기 (${fmtT(target)})`;$('#recBtn').classList.add('show');drawChecks();labGuide()}
-  updateColors()}
- else if(S.cooling){let rem=rd*30;while(rem>1e-9){const h=Math.min(.02,rem);step(S.sim,h,false,.03);rem-=h}updateColors();
-  if(Math.max(...S.sim.T)<34){S.cooling=false;S.done[S.plate]=true;SFX.ok();drawAll()}}
- requestAnimationFrame(loop)}
+function loop(nowMs){const rd=Math.min(.1,(nowMs-last)/1000);last=nowMs;const E=S.exp;
+ const running=E===0?S.hot:S.lit&&S.boxIn;
+ if(running&&!S.wait&&!paused&&S.ri<REC[E].length){let sd=rd*60/speed;const tg=REC[E][S.ri];if(S.t+sd>=tg)sd=tg-S.t;let rem=sd;
+  while(rem>1e-9){const h=Math.min(E?.02:.05,rem);if(E)gasStep(h,true,.004);else inkStep(h);rem-=h}S.t+=sd;
+  if(S.t>=tg-1e-6){S.t=tg;S.wait=true;SFX.ding();$('#recBtn').textContent=`기록하기 (${fmtT(tg)})`;$('#recBtn').classList.add('show');drawChecks();labGuide()}}
+ else if(E===1&&S.lit&&!S.boxIn){/* 통 밖: 공기가 위로 흩어져 붙임딱지는 그대로 */}
+ else if(E===1&&S.cooling){let rem=rd*30;while(rem>1e-9){const h=Math.min(.02,rem);gasStep(h,false,.05);rem-=h}if(Math.max(...gas.T)<34){S.cooling=false;S.done[1]=true;SFX.ok();drawAll()}}
+ if(cur===2)updateFrame();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
 /* ---------- 결과 정리 ---------- */
-const draw=[[],[]],drawOk=[false,false];
-function drawBoards(){[0,1].forEach(pi=>{const p=PLATES[pi];const recs=S.rec[pi];const lastR=recs[recs.length-1];
- const pts=draw[pi].map(i=>p.at(p.cells[i]));if(pts.length)pts.unshift(p.heat);
- const html=topView(pi,{id:'b'+pi,cell:pi?28:30,mw:3.5,aw:7,fill:i=>lastR?lastR.cols[i]:(draw[pi].includes(i)?1:0),arrow:pts.length>1?pts:null,ac:drawOk[pi]?'#1d2433':'#5b3a1e'});
- const tmp=document.createElement('div');tmp.innerHTML=html;const s=tmp.firstChild;const b=$('#board'+pi);b.setAttribute('viewBox',s.getAttribute('viewBox'));b.innerHTML=s.innerHTML;
- const pr=pred[pi]!=null?PRED[pi][pred[pi]][0]:'(예상 안 함)';
- $('#cmp'+pi).innerHTML=drawOk[pi]?`<b>실험 결과:</b> ${pi?'구리판을 따라 돌아서 차례로':'가열한 끝부터 반대쪽 끝으로 차례로'} 색이 변했어요.<br><b>내 예상:</b> ${pr} → ${pred[pi]===0?'<span style="color:var(--ok)">예상과 같았어요!</span>':'<span style="color:var(--hot)">예상과 달랐어요.</span>'}`:(lastR?'':'<span class="muted">실험을 먼저 하면 내 기록 색이 칸에 나와요.</span>')})}
-[0,1].forEach(pi=>{const b=$('#board'+pi);let down=false;
- const cellAt=e=>{const el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest('#board'+pi)&&el.dataset.i!=null?+el.dataset.i:null};
- const add=i=>{if(i==null||drawOk[pi])return;const exp=draw[pi].length;if(i===exp){draw[pi].push(i);SFX.click();if(draw[pi].length===PLATES[pi].cells.length){drawOk[pi]=true;SFX.ok();guide('잘했어요! 화살표 방향을 예상과 비교해 봐요.');if(drawOk[0]&&drawOk[1]){stepDone[3]=true;drawTabs()}}drawBoards()}
-  else if(draw[pi].includes(i))return;else{SFX.no();guide(exp===0?'불꽃이 있는 곳(가열한 곳) 바로 옆 칸에서 시작해요.':'색이 변한 순서대로 바로 옆 칸을 이어요. 다시 그어 봐요.');draw[pi]=[];down=false;drawBoards()}};
- b.addEventListener('pointerdown',e=>{e.preventDefault();down=true;b.setPointerCapture(e.pointerId);add(cellAt(e))});
- b.addEventListener('pointermove',e=>{if(down)add(cellAt(e))});
- b.addEventListener('pointerup',()=>down=false);b.addEventListener('pointercancel',()=>down=false)});
-$('#autoDraw').onclick=()=>{[0,1].forEach(pi=>{draw[pi]=PLATES[pi].cells.map((c,i)=>i);drawOk[pi]=true});stepDone[3]=true;drawTabs();SFX.ok();drawBoards()};
-$('#clearDraw').onclick=()=>{draw[0]=[];draw[1]=[];drawOk[0]=drawOk[1]=false;SFX.click();drawBoards()};
+const DIRS=['↑','→','↓','←'],DANG={'↑':-90,'→':0,'↓':90,'←':180};
+const ZONES=[[{x:150,y:120,a:'↑',l:'뜨거운 물 위'},{x:90,y:40,a:'←',l:'위쪽 왼편'},{x:210,y:40,a:'→',l:'위쪽 오른편'},{x:30,y:95,a:'↓',l:'왼쪽 벽'},{x:270,y:95,a:'↓',l:'오른쪽 벽'}],
+ [{x:150,y:125,a:'↑',l:'촛불 위'},{x:100,y:66,a:'←',l:'천장 왼편'},{x:200,y:66,a:'→',l:'천장 오른편'},{x:88,y:118,a:'↓',l:'왼쪽 벽'},{x:212,y:118,a:'↓',l:'오른쪽 벽'}]];
+const ans=[ZONES[0].map(()=>null),ZONES[1].map(()=>null)];const checked=[false,false];
+function drawBoards(){[0,1].forEach(b=>{let s=`<defs>${AH('ba'+b,'#1d2433')}</defs>`;
+ if(b===0){s+=`<rect x="10" y="10" width="280" height="150" rx="4" fill="#dceeff" stroke="#6b8db5" stroke-width="3"/><rect x="130" y="164" width="40" height="22" rx="3" fill="#e8452c" opacity=".8"/><text x="150" y="200" text-anchor="middle" font-size="13" font-weight="700" fill="var(--sub)">뜨거운 물</text>`;
+  const r=S.rec[0][S.rec[0].length-1];if(r)s+=r.snap.map(p=>`<circle cx="${(13+p[0]*274).toFixed(1)}" cy="${(158-p[1]*146).toFixed(1)}" r="3" fill="#3b2a8a" opacity=".22"/>`).join('')}
+ else{const r=S.rec[1][S.rec[1].length-1];s+=boxSVG(40,22,250,198,110,46,3)+uStrip(145,36,150,82,i=>r?r.cols[i]:0,13,'',103)+tealight(145,198,true,.8)}
+ ZONES[b].forEach((z,i)=>{const v=ans[b][i];const bad=checked[b]&&v!==z.a;const good=checked[b]&&v===z.a;
+  s+=`<g class="az" data-b="${b}" data-i="${i}" transform="translate(${z.x},${z.y})"><circle r="22" fill="${good?'#eaf2ff':bad?'#fdecea':'#fff'}" stroke="${good?'#1f6fd1':bad?'#e8452c':'#c87533'}" stroke-width="2.5" stroke-dasharray="${v?'0':'5 4'}"/>${v?`<g transform="rotate(${DANG[v]})"><line x1="-13" y1="0" x2="9" y2="0" stroke="#1d2433" stroke-width="5" marker-end="url(#ba${b})"/></g>`:'<text y="7" text-anchor="middle" font-size="20" font-family="Jua" fill="#c87533">?</text>'}</g>`});
+ const el=$('#board'+b);el.setAttribute('viewBox',b?'0 0 300 200':'0 0 300 206');el.innerHTML=s;
+ const ok=checked[b]&&ZONES[b].every((z,i)=>ans[b][i]===z.a)&&sentOk(b);const pr=pred[b]!=null?PRED[b][pred[b]][0]:'(예상 안 함)';
+ $('#cmp'+b).innerHTML=ok?`<b>실험 결과:</b> ${b?'위쪽(천장 가운데)부터 색이 변하고, 양옆 벽을 따라 아래로 내려왔어요.':'잉크가 위로 올라간 뒤 양옆으로 퍼지고, 벽을 따라 내려왔어요.'}<br><b>내 예상:</b> ${pr} → ${pred[b]===0?'<span style="color:var(--ok)">예상과 같았어요!</span>':'<span style="color:var(--hot)">예상과 달랐어요.</span>'}`:checked[b]?'<span style="color:var(--hot)">빨간 칸을 다시 생각해 봐요.</span>':''});drawSent()}
+const SENT=[['물','물 전체로'],['공기','통 안의 공기 전체로']],SO=[['위로 올라가고','아래로 내려가고'],['위로 밀려 올라가면서','아래로 밀려 내려오면서']],SA=[0,1];
+const sel=[[null,null],[null,null]];
+function drawSent(){[0,1].forEach(b=>{const pk=j=>`<span class="pick">${SO[j].map((o,k)=>`<button class="chip ${sel[b][j]===k?(checked[b]?(k===SA[j]?'good':'bad'):'on'):''}" data-sb="${b}" data-sj="${j}" data-sk="${k}">${o}</button>`).join('')}</span>`;
+ $('#sent'+b).innerHTML=`온도가 높아진 ${SENT[b][0]}이 ${pk(0)}, 온도가 낮은 ${SENT[b][0]}${b?'가':'이'} ${pk(1)} ${SENT[b][1]} 열이 이동합니다.`.replace('공기이','공기가')})}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-sb]');if(!c)return;sel[+c.dataset.sb][+c.dataset.sj]=+c.dataset.sk;checked[+c.dataset.sb]=false;SFX.click();drawBoards()});
+const sentOk=b=>sel[b].every((v,j)=>v===SA[j]);
+$('#selfev').innerHTML=['액체와 기체에서 열이 어떻게 이동하는지 설명할 수 있어요.','액체와 기체에서 열이 이동하는 방식을 관찰할 수 있어요.','과학적인 방법으로 탐구하려는 태도를 가졌어요.'].map((t,i)=>`<div class="r"><span>${t}</span><span class="row" style="flex:none">${['잘함','보통','노력'].map(l=>`<button class="chip" data-ev="${i}">${l}</button>`).join('')}</span></div>`).join('');
+$('#selfev').addEventListener('click',e=>{const c=e.target.closest('[data-ev]');if(!c)return;c.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c));SFX.click()});
+document.addEventListener('click',e=>{const g=e.target.closest('.az');if(!g)return;const b=+g.dataset.b,i=+g.dataset.i;const v=ans[b][i];ans[b][i]=DIRS[(v?DIRS.indexOf(v)+1:0)%4];checked[b]=false;SFX.click();drawBoards()});
+$('#checkDraw').onclick=()=>{checked[0]=checked[1]=true;const ok=[0,1].every(b=>ZONES[b].every((z,i)=>ans[b][i]===z.a)&&sentOk(b));if(ok){SFX.ok();stepDone[3]=1;drawTabs();guide('잘했어요! 화살표 방향을 예상과 비교해 봐요.')}else{SFX.no();guide('빨간 칸을 눌러 방향을 다시 맞춰 봐요.')}drawBoards()};
+$('#autoDraw').onclick=()=>{[0,1].forEach(b=>{ZONES[b].forEach((z,i)=>ans[b][i]=z.a);sel[b]=[...SA];checked[b]=true});stepDone[3]=1;drawTabs();SFX.ok();drawBoards()};
+$('#clearDraw').onclick=()=>{[0,1].forEach(b=>{ans[b]=ans[b].map(()=>null);sel[b]=[null,null];checked[b]=false});SFX.click();drawBoards()};
 
 /* ---------- 까닭 추리 ---------- */
-function drawSummary(){const r0=S.rec[0],r1=S.rec[1];const n0=r0.length?r0[r0.length-1].n:null,n1=r1.length?r1[r1.length-1].n:null;
- $('#summary').innerHTML=`<div class="grid2" style="gap:8px"><div>${topView(0,{id:'s0',cell:28,fill:()=>1,arrow:[PLATES[0].heat,...pathPts(0,20,344)],ac:'#1d2433',aw:8})}<div class="muted">긴 구리판: 가열한 끝 → 반대쪽 끝${n0!=null?` (3분 동안 ${n0}칸 변함)`:''}</div></div><div>${topView(1,{id:'s1',cell:26,fill:()=>1,arrow:[PLATES[1].heat,...pathPts(1,20,560)],ac:'#1d2433'})}<div class="muted">ㄷ자 구리판: 구리판을 따라 돌아서${n1!=null?` (3분 동안 ${n1}칸 변함)`:''}</div></div></div>`}
-$('#concept').innerHTML=(()=>{let s='<defs><linearGradient id="cg" x1="0" x2="1"><stop offset="0" stop-color="#e8452c"/><stop offset=".5" stop-color="#b296e4"/><stop offset="1" stop-color="#2a7de1"/></linearGradient><marker id="cm" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e8452c"/></marker></defs>';
- s+='<rect x="20" y="40" width="380" height="34" rx="6" fill="url(#cg)"/>';
- s+='<path d="M20 100 C10 90 12 80 20 74 C28 80 30 90 20 100Z" fill="#ffb627"/>';
- s+='<line class="anim-arrow" x1="40" y1="24" x2="380" y2="24" stroke="#e8452c" stroke-width="5" marker-end="url(#cm)"/>';
- s+='<text x="20" y="118" font-size="14" fill="currentColor">온도가 높은 부분</text><text x="400" y="118" text-anchor="end" font-size="14" fill="currentColor">온도가 낮은 부분</text>';
- return s})();
+$('#concept').innerHTML=`<defs>${AH('ca','#e8452c')}${AH('cb','#2a7de1')}</defs>
+ <rect x="20" y="16" width="190" height="120" rx="4" fill="#dceeff" stroke="#6b8db5" stroke-width="2.5"/><rect x="100" y="140" width="30" height="16" rx="2" fill="#e8452c"/>
+ <path class="anim-arrow" d="M115 126 V40 H40 V120" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#ca)"/><path class="anim-arrow" d="M115 126 V40 H190 V120" fill="none" stroke="#e8452c" stroke-width="4" marker-end="url(#ca)"/>
+ <path class="anim-arrow" d="M44 128 H100" stroke="#2a7de1" stroke-width="3" marker-end="url(#cb)"/><path class="anim-arrow" d="M186 128 H130" stroke="#2a7de1" stroke-width="3" marker-end="url(#cb)"/>
+ <text x="115" y="12" text-anchor="middle" font-size="13" fill="currentColor">물 (액체)</text>
+ ${boxSVG(240,22,420,160,90,36,2.5)}${uStrip(330,34,110,70,i=>Math.max(0,1-Math.abs(GCELL[i]/GL-.5)*2.6),9,'',86)}${tealight(330,160,true,.6)}
+ <path class="anim-arrow" d="M326 126 V60 Q326 44 300 48 Q282 52 282 80 V104" fill="none" stroke="#e8452c" stroke-width="3.5" marker-end="url(#ca)"/><path class="anim-arrow" d="M334 126 V60 Q334 44 360 48 Q378 52 378 80 V104" fill="none" stroke="#e8452c" stroke-width="3.5" marker-end="url(#ca)"/>
+ <text x="331" y="12" text-anchor="middle" font-size="13" fill="currentColor">공기 (기체)</text>`;
 mcq($('#reasonQ'),[
- {q:'구리판의 한쪽 끝을 가열하면 가열한 부분의 온도는 어떻게 될까요?',o:['높아져요','낮아져요','변하지 않아요'],a:0,y:'가열한 부분의 온도가 가장 먼저 높아져서 그곳 붙임딱지 색이 먼저 변했어요.'},
- {q:'구리판에서 열은 어디에서 어디로 이동했나요?',o:['온도가 낮은 부분 → 높은 부분','온도가 높은 부분 → 낮은 부분','모든 곳으로 한꺼번에'],a:1,y:'가열한 부분(온도가 높은 곳)에서 주변(온도가 낮은 곳)으로 열이 이동했어요.',n:{2:'붙임딱지는 한꺼번에 변하지 않고 차례로 변했어요.'}},
- {q:'ㄷ자 구리판에서 열이 끊어진 곳을 건너뛰지 않은 까닭은?',o:['열이 공기를 건너 이동해서','열이 고체 물질(구리판)을 따라 이동해서','아래쪽 팔이 더 차가워서'],a:1,y:'열은 구리판이 이어진 길을 따라 이동해요. 그래서 끊어진 곳을 돌아서 갔어요.',n:{0:'공기를 건너 바로 갔다면 아래쪽 끝 붙임딱지가 먼저 변했을 거예요.'}},
- {q:'고체에서 온도가 높은 부분에서 낮은 부분으로 고체 물질을 따라 열이 이동하는 방식을 무엇이라고 할까요?',o:['증발','전도','응결','용해'],a:1,y:'이렇게 열이 이동하는 방식을 <b>전도</b>라고 해요.'}
-],$('#rScore'),4,()=>{$('#defBox').style.display='block';stepDone[4]=true;drawTabs();guide('다 풀었어요! 설명을 써 보고 "생활 속 예"로 가요.')});
+ {q:'뜨거운 물이 든 컵 바로 위의 잉크는 어떻게 움직였나요?',o:['위로 올라갔어요','아래로 가라앉았어요','움직이지 않았어요'],a:0,y:'뜨거운 물 위의 잉크는 위로 올라간 뒤 양옆으로 퍼지고, 벽을 따라 내려왔어요.'},
+ {q:'잉크가 위로 올라간 까닭은 무엇일까요?',o:['잉크가 가벼워서','바닥 쪽 물이 데워져 온도가 높아진 물이 위로 올라가서','통이 기울어져서'],a:1,y:'온도가 높아진 물이 위로 올라가면서 잉크도 함께 움직였어요.',n:{0:'뜨거운 물을 넣기 전에는 잉크가 바닥에 그대로 있었어요.'}},
+ {q:'붙임딱지 색깔이 위쪽부터 변하는 까닭은?',o:['촛불에 데워진 공기가 위로 올라가서','붙임딱지가 촛불과 닿아서','아래쪽 공기가 더 뜨거워서'],a:0,y:'촛불 주변에서 온도가 높아진 공기가 위로 올라가 천장에 먼저 닿고, 양옆으로 퍼진 뒤 벽을 따라 내려왔어요.',n:{1:'붙임딱지는 촛불과 닿지 않았어요. 공기가 열을 옮겼어요.'}},
+ {q:'온도가 높아진 액체나 기체가 위로 올라가고, 온도가 낮은 물질이 아래로 내려오면서 열이 이동하는 방식은?',o:['전도','대류','증발','응결'],a:1,y:'이렇게 열이 이동하는 방식을 <b>대류</b>라고 해요.',n:{0:'전도는 고체에서 물질을 따라 열이 이동하는 방식이에요.'}},
+ {q:'전도와 대류는 무엇이 다를까요?',o:['대류는 물질이 직접 움직이며 열을 옮겨요','전도는 액체에서만 일어나요','둘은 똑같아요'],a:0,y:'전도는 고체 물질을 따라 열이 전해지고, 대류는 데워진 액체나 기체가 직접 움직이며 열을 옮겨요.'}
+],$('#rScore'),5,()=>{$('#defBox').style.display='block';stepDone[4]=1;drawTabs();guide('다 풀었어요! 설명을 써 보고 "생활 속 예"로 가요.')});
 $('#essayBtn').onclick=()=>{$('#essayWhy').classList.add('show');SFX.click()};
 
 /* ---------- 생활 속 예 ---------- */
 const LS={
- soup:'<ellipse cx="110" cy="58" rx="62" ry="14" fill="#e8452c" opacity=".7"/><path d="M48 58 Q52 84 110 84 Q168 84 172 58" fill="#c9ced8" stroke="#8a93a6" stroke-width="2"/><line x1="96" y1="66" x2="150" y2="14" stroke="#9aa3b2" stroke-width="6" stroke-linecap="round"/><path d="M60 40 q4 -8 0 -16 M80 38 q4 -8 0 -16" stroke="#e8452c" stroke-width="2" fill="none"/>',
- plate:'<rect x="50" y="34" width="120" height="12" rx="3" fill="#7d8594"/><path d="M110 74 C126 62 122 52 110 46 C98 52 94 62 110 74Z" fill="#ffb627"/><rect x="80" y="74" width="60" height="8" rx="2" fill="#4b5363"/>',
- bar:'<line x1="20" y1="40" x2="200" y2="40" stroke="#9aa3b2" stroke-width="10" stroke-linecap="round"/><path d="M96 30 q14 -8 28 0 v26 q-14 8 -28 0z" fill="#f1c6a3" stroke="#c98f68" stroke-width="2"/><path d="M40 70 l6 -8 l6 8 M170 70 l6 -8 l6 8" stroke="#2a7de1" stroke-width="2" fill="none"/>',
- iron:'<path d="M60 60 L170 60 Q170 26 120 24 L90 24 Q60 30 60 60Z" fill="#c9ced8" stroke="#6b7280" stroke-width="2"/><rect x="40" y="66" width="150" height="10" rx="3" fill="#2a7de1" opacity=".6"/><rect x="60" y="58" width="110" height="5" fill="#e8452c"/>',
- ice:'<rect x="80" y="30" width="48" height="40" rx="6" fill="#cfe6ff" stroke="#2a7de1" stroke-width="2"/><path d="M60 80 Q70 50 92 52 L150 52 Q168 54 160 80Z" fill="#f1c6a3" stroke="#c98f68" stroke-width="2" opacity=".9"/>',
- pan:'<ellipse cx="96" cy="50" rx="56" ry="12" fill="#4b5363"/><line x1="150" y1="48" x2="206" y2="40" stroke="#6b4a2b" stroke-width="8" stroke-linecap="round"/><path d="M96 82 C108 72 104 64 96 60 C88 64 84 72 96 82Z" fill="#ffb627"/>'};
+ pot:'<path d="M60 30 h100 v40 q0 10 -10 10 h-80 q-10 0 -10 -10z" fill="#c9ced8" stroke="#6b7280" stroke-width="2"/><rect x="64" y="38" width="92" height="38" fill="#9fc8ff" opacity=".7"/><path d="M110 86 C120 78 118 72 110 68 C102 72 100 78 110 86Z" fill="#ffb627"/><path d="M110 70 V44 M90 44 V70 M130 44 V70" stroke="#e8452c" stroke-width="2" opacity=".6"/>',
+ heater:'<rect x="20" y="10" width="180" height="70" fill="none" stroke="#8a93a6" stroke-width="2"/><rect x="30" y="56" width="30" height="22" rx="3" fill="#e8452c" opacity=".8"/><path d="M45 54 V20 H180" stroke="#e8452c" stroke-width="2.5" fill="none" stroke-dasharray="6 5"/>',
+ aircon:'<rect x="20" y="10" width="180" height="70" fill="none" stroke="#8a93a6" stroke-width="2"/><rect x="140" y="14" width="54" height="16" rx="3" fill="#2a7de1" opacity=".8"/><path d="M160 32 V76" stroke="#2a7de1" stroke-width="2.5" stroke-dasharray="6 5"/>',
+ dump:'<rect x="70" y="72" width="80" height="10" rx="3" fill="#4b5363"/><path d="M110 90 C118 84 116 78 110 76 C104 78 102 84 110 90Z" fill="#ffb627"/><g fill="#e8d3a8" stroke="#a88a55" stroke-width="2"><rect x="74" y="44" width="72" height="24" rx="5"/><rect x="74" y="16" width="72" height="24" rx="5"/></g>',
+ balloon:'<path d="M110 8 C150 8 160 40 140 62 L124 72 H96 L80 62 C60 40 70 8 110 8Z" fill="#f2a25c" stroke="#b8682c" stroke-width="2"/><rect x="100" y="78" width="20" height="12" fill="#a87b4f"/><path d="M110 76 C114 72 113 68 110 66 C107 68 106 72 110 76Z" fill="#ffb627"/>',
+ bath:'<path d="M30 30 h160 v30 q0 20 -20 20 h-120 q-20 0 -20 -20z" fill="#fff" stroke="#8a93a6" stroke-width="2"/><rect x="34" y="34" width="152" height="14" fill="#e8452c" opacity=".35"/><rect x="34" y="48" width="152" height="18" fill="#2a7de1" opacity=".3"/>'};
 mcq($('#life'),[
- {svg:`<svg viewBox="0 0 220 90">${LS.soup}</svg>`,q:'뜨거운 국에 금속 숟가락을 담가 두면 숟가락 손잡이는?',o:['점점 뜨거워져요','점점 차가워져요','변하지 않아요'],a:0,y:'국에 담긴 부분에서 손잡이 쪽으로 숟가락을 따라 열이 전도되어 숟가락의 온도가 높아져요.'},
- {svg:`<svg viewBox="0 0 220 90">${LS.plate}</svg>`,q:'불 위에 철판을 놓으면 불이 닿지 않은 가장자리는?',o:['계속 차가워요','점점 뜨거워져요','불이 닿은 곳만 뜨거워요'],a:1,y:'불이 닿은 곳에서 가장자리로 철판을 따라 열이 전도되어 철판 전체가 뜨거워져요.'},
- {svg:`<svg viewBox="0 0 220 90">${LS.bar}</svg>`,q:'겨울에 철봉을 잡으면 손이 차가워지는 까닭은?',o:['철봉의 차가움이 손으로 와서','손의 열이 철봉으로 이동해서','바람이 불어서'],a:1,y:'온도가 높은 손에서 온도가 낮은 철봉으로 열이 이동해요. 그래서 손이 차갑게 느껴져요.',n:{0:'"차가움"이 이동하는 것이 아니에요. 열이 손에서 철봉으로 가요.'}},
- {svg:`<svg viewBox="0 0 220 90">${LS.iron}</svg>`,q:'다리미로 옷을 다리면 옷이 따뜻해져요. 열은 어디로 이동할까요?',o:['옷 → 다리미 바닥','다리미 바닥 → 옷','이동하지 않아요'],a:1,y:'온도가 높은 다리미 바닥에서 온도가 낮은 옷으로 열이 이동해요.'},
- {svg:`<svg viewBox="0 0 220 90">${LS.ice}</svg>`,q:'얼음을 손바닥에 올려 두면 얼음이 녹아요. 열은 어디로 이동할까요?',o:['손 → 얼음','얼음 → 손','이동하지 않아요'],a:0,y:'온도가 높은 손에서 온도가 낮은 얼음으로 열이 이동해서 얼음이 녹아요.'},
- {svg:`<svg viewBox="0 0 220 90">${LS.pan}</svg>`,q:'프라이팬 가운데만 불에 닿아도 달걀부침이 팬 전체에서 익는 까닭은?',o:['팬을 따라 열이 전도되어서','달걀이 스스로 뜨거워져서','공기가 차가워서'],a:0,y:'불이 닿은 가운데에서 가장자리로 팬을 따라 열이 전도되어 팬 전체가 뜨거워져요.'}
-],$('#lScore'),6,()=>{stepDone[5]=true;drawTabs();guide('모두 끝났어요! 다음 시간에는 액체와 기체에서 열의 이동을 알아봐요.')});
+ {svg:`<svg viewBox="0 0 220 90">${LS.pot}</svg>`,q:'냄비 바닥만 가열해도 물 전체가 뜨거워지는 까닭은?',o:['데워진 물이 위로 올라가며 물이 돌아서(대류)','냄비 뚜껑이 뜨거워서','물이 냄비를 따라 전도되어서'],a:0,y:'바닥에서 데워진 물이 위로 올라가고 위쪽 차가운 물이 내려오면서 물 전체가 뜨거워져요.'},
+ {svg:`<svg viewBox="0 0 220 90">${LS.heater}</svg>`,q:'난방기는 방의 아래쪽에 두는 것이 좋아요. 그 까닭은?',o:['데워진 공기가 위로 올라가며 방 전체가 따뜻해져서','차가운 공기가 위로 올라가서','바닥이 넓어서'],a:0,y:'아래에서 데워진 공기가 위로 올라가고 차가운 공기가 내려오며 방 전체 공기가 순환해요.'},
+ {svg:`<svg viewBox="0 0 220 90">${LS.aircon}</svg>`,q:'냉방기를 위쪽에 설치하는 까닭은?',o:['차가워진 공기가 아래로 내려와 방 전체가 시원해져서','차가운 공기가 위로 올라가서','소리가 덜 나서'],a:0,y:'냉방기 주변에서 온도가 낮아진 공기는 아래로 내려가고, 온도가 높은 공기는 위로 올라가며 방 전체 온도가 낮아져요.'},
+ {svg:`<svg viewBox="0 0 220 90">${LS.dump}</svg>`,q:'여러 층 찜기에서 위층 만두까지 익는 까닭은?',o:['아래에서 데워진 수증기가 위로 올라가서','위층 만두가 더 작아서','찜기를 따라 전도되어서'],a:0,y:'아래에서 데워진 수증기가 위로 올라가며 찜기 전체에 열을 옮겨요.'},
+ {svg:`<svg viewBox="0 0 220 90">${LS.balloon}</svg>`,q:'열기구 안의 공기를 버너로 데우면 열기구는?',o:['위로 떠올라요','땅으로 가라앉아요','옆으로만 움직여요'],a:0,y:'온도가 높아진 공기는 위로 올라가려고 해서 열기구가 떠올라요.'},
+ {svg:`<svg viewBox="0 0 220 90">${LS.bath}</svg>`,q:'욕조에 뜨거운 물을 받아 두면 어느 쪽 물이 더 따뜻할까요?',o:['위쪽 물','아래쪽 물','모두 같아요'],a:0,y:'온도가 높은 물은 위로 올라가서 위쪽 물이 더 따뜻해요. 그래서 물을 저어 섞어요.'}
+],$('#lScore'),6,()=>{stepDone[5]=1;drawTabs();guide('모두 끝났어요! 다음 시간에는 빛에 의해 열이 이동하는지 알아봐요.')});
 
-
-/* 빈칸 채우기 (실험관찰) */
-const FILL=[['긴 구리판에서 온도가 ',[['높은','낮은'],0],' 부분에서 온도가 ',[['높은','낮은'],1],' 부분으로 ',[['구리판','공기','붙임딱지'],0],'을/를 따라 열이 이동합니다.'],
- ['가열한 부분에서 ',[['구리판을 따라','끊어진 곳을 건너'],0],' 열이 이동합니다. 끊어진 부분으로는 열이 이동하지 않아요.']];
-[0,1].forEach(fi=>{const box=$('#fill'+fi);let bi=0;box.innerHTML=FILL[fi].map(x=>typeof x==='string'?x:`<span class="bl" data-a="${x[1]}">${x[0].map((w,wi)=>`<button data-w="${wi}">${w}</button>`).join('')}</span>`).join('');
- box.addEventListener('click',e=>{const b=e.target.closest('.bl button');if(!b)return;const bl=b.parentNode;if(bl.classList.contains('ok'))return;bl.querySelectorAll('button').forEach(x=>x.classList.remove('on','bad'));
-  if(+b.dataset.w===+bl.dataset.a){b.classList.add('on');bl.classList.add('ok');SFX.ok()}else{b.classList.add('bad');SFX.no()}})});
-/* 스스로 평가하기 */
-$('#selfEval').innerHTML=[['지식·이해','고체에서 열이 어떻게 이동하는지 설명할 수 있어요.'],['과정·기능','고체에서 열이 이동하는 방식을 관찰할 수 있어요.'],['가치·태도','안전하게 실험에 참여했어요.']].map(([t,q])=>`<div class="card"><b>${t}</b><div>${q}</div><div class="opts">${['잘해요','보통이에요','노력할래요'].map(o=>`<button class="opt">${o}</button>`).join('')}</div></div>`).join('');
-$('#selfEval').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;b.parentNode.querySelectorAll('.opt').forEach(x=>x.classList.toggle('right',x===b));SFX.click()});
-/* 시작 */
 drawAll();go(0);
 }
 </script>
